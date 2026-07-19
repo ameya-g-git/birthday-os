@@ -1,1 +1,78 @@
 @import 'tailwindcss';
+
+:root {
+  --light: #e2ffff;
+  --medium: #32625c;
+  --dark: #001f1f;
+}
+
+@theme {
+  --color-light: #e2ffff;
+  --color-medium: #32625c;
+  --color-dark: #001f1f;
+}
+
+/* taken from https://oudkee.neocities.org/tutorials/tutcrt >: )  */
+@keyframes flicker {
+  0% {
+    opacity: calc(1 - 0.77861 * 0.1);
+  }
+  5% {
+    opacity: calc(1 - 0.84769 * 0.1);
+  }
+  10% {
+    opacity: calc(1 - 0.73604 * 0.1);
+  }
+  15% {
+    opacity: calc(1 - 0.60626 * 0.1);
+  }
+  20% {
+    opacity: calc(1 - 0.68128 * 0.1);
+  }
+  25% {
+    opacity: calc(1 - 0.60626 * 0.1);
+  }
+  30% {
+    opacity: calc(1 - 0.68128 * 0.1);
+  }
+  35% {
+    opacity: calc(1 - 0.73604 * 0.1);
+  }
+}
+
+body {
+  display: fixed;
+  position: relative;
+  margin: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(var(--light), var(--medium));
+}
+
+body::before {
+  content: '';
+  display: block;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  background-color: #ffffffa0;
+  mix-blend-mode: overlay;
+  animation: flicker 0.15s infinite;
+  /* opacity: calc(1 - 0.9 * var(--flicker-strength)); */
+}
+
+body::after {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('./assets/screenpixel.png');
+  opacity: 0.75;
+  mix-blend-mode: soft-light;
+}
+
+footer {
+  box-shadow: inset -0.5rem -0.75rem 1.5rem #00000070;
+}
