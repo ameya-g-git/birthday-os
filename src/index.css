@@ -10,9 +10,51 @@
   --color-light: #e2ffff;
   --color-medium: #32625c;
   --color-dark: #001f1f;
+  --font-pixel: 'Px437 DOS/V TWN19';
+  --font-normal: 'PP Neue Montreal';
+  --font-clock: 'Digistick';
 }
 
-/* taken from https://oudkee.neocities.org/tutorials/tutcrt >: )  */
+@font-face {
+  font-family: 'PP Neue Montreal';
+  font-style: normal;
+  font-weight: 400;
+  /* font-display: swap; */
+  src: url(assets/fonts/PPNeueMontreal-Book.otf);
+}
+
+@font-face {
+  font-family: 'PP Neue Montreal';
+  font-style: italic;
+  font-weight: 400;
+  /* font-display: swap; */
+  src: url(assets/fonts/PPNeueMontreal-Italic.otf);
+}
+
+@font-face {
+  font-family: 'Digistick';
+  font-style: normal;
+  font-weight: 400;
+  /* font-display: swap; */
+  src: url(assets/fonts/Digistick-Oblique.otf);
+}
+
+@font-face {
+  font-family: 'Px437 DOS/V TWN19';
+  font-style: normal;
+  font-weight: 400;
+  /* font-display: swap; */
+  /* -VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf */
+  src: url(assets/fonts/Px437_DOS-V_TWN19.otf);
+}
+
+@font-face {
+  font-family: 'Digistick';
+  font-style: normal;
+  font-weight: 400;
+  /* font-display: swap; */
+  src: url(assets/fonts/Digistick-Oblique.otf);
+}
 @keyframes flicker {
   0% {
     opacity: calc(1 - 0.77861 * 0.1);
