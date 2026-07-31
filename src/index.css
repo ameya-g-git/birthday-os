@@ -55,30 +55,41 @@
   /* font-display: swap; */
   src: url(assets/fonts/Digistick-Oblique.otf);
 }
+
+/* adapted from https://oudkee.neocities.org/tutorials/tutcrt */
 @keyframes flicker {
   0% {
-    opacity: calc(1 - 0.77861 * 0.1);
+    opacity: calc(1 - 0.77861 * 0.2);
   }
   5% {
-    opacity: calc(1 - 0.84769 * 0.1);
+    opacity: calc(1 - 0.84769 * 0.2);
   }
   10% {
-    opacity: calc(1 - 0.73604 * 0.1);
+    opacity: calc(1 - 0.73604 * 0.2);
   }
   15% {
-    opacity: calc(1 - 0.60626 * 0.1);
+    opacity: calc(1 - 0.60626 * 0.2);
   }
   20% {
-    opacity: calc(1 - 0.68128 * 0.1);
+    opacity: calc(1 - 0.68128 * 0.2);
   }
   25% {
-    opacity: calc(1 - 0.60626 * 0.1);
+    opacity: calc(1 - 0.60626 * 0.2);
   }
   30% {
-    opacity: calc(1 - 0.68128 * 0.1);
+    opacity: calc(1 - 0.68128 * 0.2);
   }
   35% {
-    opacity: calc(1 - 0.73604 * 0.1);
+    opacity: calc(1 - 0.73604 * 0.2);
+  }
+}
+
+@keyframes scanning {
+  0% {
+    top: -100%;
+  }
+  100% {
+    top: 0%;
   }
 }
 
@@ -96,10 +107,19 @@ body::before {
   display: block;
   position: fixed;
   width: 100%;
-  height: 100%;
-  background-color: #ffffffa0;
+  height: 200%;
+  background-color: #ffffffc0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #69e4e440 50%,
+    transparent 60%,
+    #69e4e440 80%
+  );
   mix-blend-mode: overlay;
-  animation: flicker 0.15s infinite;
+  animation:
+    flicker 0.15s infinite,
+    scanning linear 3s infinite;
   /* opacity: calc(1 - 0.9 * var(--flicker-strength)); */
 }
 
@@ -107,6 +127,7 @@ body::after {
   content: '';
   display: block;
   position: absolute;
+  pointer-events: none;
   top: 0;
   width: 100%;
   height: 100%;
