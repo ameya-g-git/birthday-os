@@ -1,9 +1,88 @@
-import logoBubble from './assets/bubble_logo.svg';
+import logoBubble from '/assets/bubble_logo.svg';
+import starCurve from '/assets/star_curve.svg';
+import star from '/assets/star.svg';
+import bigStar from '/assets/big_star.png';
+import halftone from '/assets/halftone.png';
+import sun from '/assets/sun.png';
+import wave from '/assets/radial_wave.png';
+import rays from '/assets/radial_ray.png';
+import type { CSSProperties } from 'react';
+import Bubble from './components/Bubble';
 
 export default function App() {
+  const wavenumber = 20; // heh
+
   return (
     <>
-      <div className='relative w-screen h-screen'>
+      <div className='relative w-screen h-screen overflow-hidden'>
+        <div id='bg-elements' aria-hidden>
+          <div className='absolute w-full h-full mix-blend-plus-lighter'>
+            <img
+              src={sun}
+              className='absolute scale-125 opacity-50 -top-160 -right-110 blur-3xl'
+              alt=''
+            />
+          </div>
+          <img
+            src={bigStar}
+            role='none'
+            className='absolute -left-56 -bottom-60 w-5xl opacity-10 mix-blend-plus-lighter -rotate-25 animate-wobble'
+          />
+          <img
+            src={bigStar}
+            role='none'
+            className='absolute -top-72 -right-64 w-5xl opacity-10 mix-blend-plus-lighter rotate-160 animate-wobble'
+          />
+          <img
+            src={halftone}
+            className='absolute mix-blend-soft-light -bottom-48 -right-56 w-6xl'
+            alt=''
+          />
+          <div className='absolute w-full h-full -top-150 -right-120'>
+            {Array(wavenumber)
+              .fill(':)')
+              .map((_, i) => {
+                return (
+                  <>
+                    <div
+                      className='absolute animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)'
+                      style={
+                        {
+                          '--rotate-wave': `${(360 / wavenumber) * i}deg`,
+                        } as CSSProperties
+                      }
+                    >
+                      <img
+                        src={wave}
+                        className='scale-125 animate-float mix-blend-soft-light opacity-15'
+                        style={{
+                          animationDelay: `-${i * 4}s`,
+                        }}
+                        alt=''
+                      />
+                    </div>
+                    <div
+                      className='absolute right-96 rotate-(--rotate-ray) animate-[spin_120s_linear_reverse_infinite]'
+                      style={
+                        {
+                          '--rotate-ray': `${(360 / wavenumber) * i}deg`,
+                        } as CSSProperties
+                      }
+                    >
+                      <img
+                        src={rays}
+                        className='scale-125 opacity-50 translate-y-320 mix-blend-hard-light'
+                        alt=''
+                      />
+                    </div>
+                  </>
+                );
+              })}
+          </div>
+          <div id='bubbles' className='absolute w-full h-full'>
+            <Bubble top='4rem' right='4rem' />
+          </div>
+        </div>
         <div
           id='center-logo'
           className='absolute flex flex-col -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 w-200 h-128'
@@ -12,8 +91,21 @@ export default function App() {
             <img
               src={logoBubble}
               className='w-full mt-5 ml-4 scale-110 opacity-70'
-              alt=''
+              role='none'
             />
+            <img
+              src={starCurve}
+              className='absolute top-18 left-29 w-142'
+              role='none'
+            />
+            <div className=''>
+              <img
+                src={star}
+                className='absolute w-30 transform-gpu -skew-x-25 -skew-y-5 top-6 right-55'
+                role='none'
+              />
+            </div>
+            {/* LOGO TEXT */}
             <div className='absolute text-medium font-extralight text-[4.5rem] top-19 left-76 tracking-tight -skew-x-15 -skew-y-5'>
               <h1 className='absolute scale-y-90 -skew-x-10'>it's</h1>
               <h1 className='absolute scale-y-90 -skew-x-10 top-11 left-8'>
