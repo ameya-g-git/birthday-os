@@ -38,6 +38,18 @@ export default function App() {
             className='absolute mix-blend-soft-light -bottom-48 -right-56 w-6xl'
             alt=''
           />
+          <div id='bubbles' className='absolute w-full h-full'>
+            <Bubble top='-40%' left='-10%' width='40%' z={6} />
+            <Bubble top='30%' left='5%' width='20%' z={4} />
+            <Bubble top='40%' left='20%' width='15%' z={2} />
+            <Bubble top='85%' left='30%' width='10%' z={3} />
+            <Bubble top='-5%' left='45%' width='15%' z={4} />
+            <Bubble top='60%' left='65%' width='15%' z={2} />
+            <Bubble top='40%' left='80%' width='8%' z={3} />
+            <Bubble top='70%' left='90%' width='20%' z={5} />
+            <Bubble top='-5%' left='70%' width='20%' z={5} />
+            <Bubble top='75%' left='-10%' width='30%' z={2} />
+          </div>
           <div className='absolute w-full h-full -top-150 -right-120'>
             {Array(wavenumber)
               .fill(':)')
@@ -71,16 +83,13 @@ export default function App() {
                     >
                       <img
                         src={rays}
-                        className='scale-125 opacity-50 translate-y-320 mix-blend-hard-light'
+                        className='opacity-50 scale-115 translate-y-325 mix-blend-overlay'
                         alt=''
                       />
                     </div>
                   </>
                 );
               })}
-          </div>
-          <div id='bubbles' className='absolute w-full h-full'>
-            <Bubble top='4rem' right='4rem' />
           </div>
         </div>
         <div
@@ -129,7 +138,7 @@ export default function App() {
           {/* TODO: clock thing */}
         </div>
       </div>
-      <footer className='absolute bottom-0 w-full h-20 bg-medium'></footer>
+      <footer className='fixed bottom-0 w-full h-20 z-9 bg-medium'></footer>
     </>
   );
 }
