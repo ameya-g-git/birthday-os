@@ -39,25 +39,25 @@ export default function App() {
             alt=''
           />
           <div id='bubbles' className='absolute w-full h-full'>
-            <Bubble top='-40%' left='-10%' width='40%' z={6} />
-            <Bubble top='30%' left='5%' width='20%' z={4} />
-            <Bubble top='40%' left='20%' width='15%' z={2} />
+            <Bubble top='-40%' left='-10%' width='40%' z={5} />
+            <Bubble top='30%' left='5%' width='20%' z={3} />
+            <Bubble top='40%' left='20%' width='15%' z={1} />
             <Bubble top='85%' left='30%' width='10%' z={3} />
             <Bubble top='-5%' left='45%' width='15%' z={4} />
             <Bubble top='60%' left='65%' width='15%' z={2} />
             <Bubble top='40%' left='80%' width='8%' z={3} />
             <Bubble top='70%' left='90%' width='20%' z={5} />
             <Bubble top='-5%' left='70%' width='20%' z={5} />
-            <Bubble top='75%' left='-10%' width='30%' z={2} />
+            <Bubble top='75%' left='-10%' width='30%' z={3} />
           </div>
           <div className='absolute w-full h-full -top-150 -right-120'>
             {Array(wavenumber)
               .fill(':)')
               .map((_, i) => {
                 return (
-                  <>
+                  <div key={'sun' + i}>
                     <div
-                      className='absolute animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)'
+                      className='absolute top-50 right-200 animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)'
                       style={
                         {
                           '--rotate-wave': `${(360 / wavenumber) * i}deg`,
@@ -66,10 +66,13 @@ export default function App() {
                     >
                       <img
                         src={wave}
-                        className='scale-125 animate-float mix-blend-soft-light opacity-15'
-                        style={{
-                          animationDelay: `-${i * 4}s`,
-                        }}
+                        className='scale-250 animate-float opacity-15'
+                        style={
+                          {
+                            animationDelay: `-${i * 4}s`,
+                            '--float-offset': '35rem',
+                          } as CSSProperties
+                        }
                         alt=''
                       />
                     </div>
@@ -83,23 +86,23 @@ export default function App() {
                     >
                       <img
                         src={rays}
-                        className='opacity-50 scale-115 translate-y-325 mix-blend-overlay'
+                        className='opacity-50 scale-115 translate-y-325 '
                         alt=''
                       />
                     </div>
-                  </>
+                  </div>
                 );
               })}
           </div>
         </div>
         <div
           id='center-logo'
-          className='absolute flex flex-col -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 w-200 h-128'
+          className='absolute flex flex-col items-center gap-8 -translate-x-1/2 -translate-y-1/2 left-1/2 top-19/40 w-200 h-128'
         >
-          <div id='logo' className='absolute'>
+          <div id='logo' className='relative'>
             <img
               src={logoBubble}
-              className='w-full mt-5 ml-4 scale-110 opacity-70'
+              className='w-full pt-5.5 pl-6 scale-113 opacity-70'
               role='none'
             />
             <img
@@ -110,7 +113,7 @@ export default function App() {
             <div className=''>
               <img
                 src={star}
-                className='absolute w-30 transform-gpu -skew-x-25 -skew-y-5 top-6 right-55'
+                className='absolute w-30 transform-gpu -skew-x-25 -skew-y-5 top-6 right-58'
                 role='none'
               />
             </div>

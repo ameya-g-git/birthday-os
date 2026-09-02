@@ -17,24 +17,40 @@
   --animate-float: float 5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
   --animate-wobble: wobble 15s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
 
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(var(--float-start, 75rem));
-    }
-    50% {
-      transform: translateY(var(--float-end, 70rem));
-    }
-  }
-
   @keyframes wobble {
     0%,
     100% {
-      transform: rotate(-7.5deg);
-    }
-    50% {
       transform: rotate(7.5deg);
     }
+    50% {
+      transform: rotate(-7.5deg);
+    }
+  }
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(var(--float-offset, 0))
+        translateY(var(--float-length, 1.25rem));
+    }
+
+    50% {
+      transform: translateY(var(--float-offset, 0))
+        translateY(calc(-1 * var(--float-length, 1.25rem)));
+    }
+  }
+
+  @keyframes squish {
+    0% {
+      transform: scaleY(0.8) scaleX(1.2);
+    }
+    100% {
+      transform: scaleY(1) scaleX(1);
+    }
+  }
+
+  @keyframes shadowHover {
+    /* what the shadow do when the hover happens (more transparent and moves down a bit) */
   }
 }
 
@@ -87,7 +103,7 @@
 }
 
 /* adapted from https://oudkee.neocities.org/tutorials/tutcrt */
-@keyframes flicker {
+/* @keyframes flicker {
   0% {
     opacity: calc(1 - 0.77861 * 0.2);
   }
@@ -112,7 +128,7 @@
   35% {
     opacity: calc(1 - 0.73604 * 0.2);
   }
-}
+} */
 
 @keyframes scanning {
   0% {
@@ -137,23 +153,33 @@ body::before {
   display: block;
   position: fixed;
   width: 100%;
-  height: 200%;
+  height: 200vh;
   background-color: #ffffffc0;
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    #69e4e440 50%,
-    transparent 60%,
-    #69e4e440 80%
+    #69e4e440 40%,
+    transparent 50%,
+    #69e4e440 90%,
+    transparent 100%
   );
   mix-blend-mode: overlay;
   animation:
     flicker 0.15s infinite,
     scanning linear 3s infinite;
-  /* opacity: calc(1 - 0.9 * var(--flicker-strength)); */
 }
 
-body::after {
+.bubble {
+  background-image: linear-gradient(
+    to bottom,
+    #e2ffffcc 20%,
+    #e2ffff33 70%,
+    #e2ffffcc 100%
+  );
+  box-shadow: inset 0px 5px 15px #ffffff80;
+}
+
+/* body::after {
   content: '';
   display: block;
   position: absolute;
@@ -165,7 +191,7 @@ body::after {
   opacity: 0.75;
   mix-blend-mode: soft-light;
   z-index: 10;
-}
+} */
 
 footer {
   box-shadow:
