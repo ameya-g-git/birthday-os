@@ -9,6 +9,8 @@ import rays from '/assets/radial_ray.png';
 import Bubble from './components/Bubble';
 import type { CSSProperties } from 'react';
 import Countdown from './components/Countdown';
+import { motion } from 'motion/react';
+import MusicPlayer from './components/MusicPlayer';
 
 export default function App() {
   const wavenumber = 20; // heh
@@ -127,10 +129,10 @@ export default function App() {
               <h1 className='absolute scale-y-90 -left-12 -skew-x-10 top-22'>
                 your
               </h1>
-              <div className='absolute flex flex-row top-26 -left-57 text-[12rem] *:-mr-5.25 font-pixel mix-blend-hard-light'>
+              <div className='absolute flex flex-row top-26 -left-57 text-[12rem] font-pixel mix-blend-hard-light'>
                 {'birthday!'.split('').map((letter) => (
-                  <div className='relative' key={letter}>
-                    <h2 className='birthday-shadow '>{letter}</h2>
+                  <div className='relative -mr-5.25' key={letter}>
+                    <motion.h2 className='birthday-shadow'>{letter}</motion.h2>
                     <h2 data-text={letter} className='birthday-letter'>
                       {letter}
                     </h2>
@@ -141,8 +143,9 @@ export default function App() {
           </div>
           <Countdown />
         </div>
+        <MusicPlayer className='absolute h-72 top-16 left-16 w-2xl' />
       </div>
-      <footer className='fixed bottom-0 w-full h-20 z-9 bg-medium'></footer>
+      <footer className='absolute bottom-0 w-full h-20 z-9 bg-medium'></footer>
     </>
   );
 }
