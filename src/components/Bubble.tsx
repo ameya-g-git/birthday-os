@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
 import bubble from '/assets/bubble.svg';
 import useMousePosition, { type position } from '../hooks/useMousePosition';
+import { useState, useCallback, useEffect } from 'react';
+import clsx from 'clsx';
 
 interface props {
   top: string;
@@ -8,51 +9,57 @@ interface props {
   width?: string;
   z: number;
   delay?: number;
+  // offset: position;
 }
 
-export default function Bubble({
-  top,
-  left,
-  z = 1,
-  width,
-  // delay = 0,
-}: props) {
+export default function Bubble({ top, left, z = 1, width }: props) {
   const mousePosition = useMousePosition();
   const [offset, setOffset] = useState<position>({
     x: 0,
     y: 0,
   });
+  const callback = useCallback(() => {
+    setOffset((prev) => {
+      const newX =
+        0.95 * prev.x + (0.05 * (mousePosition.x - window.innerWidth / 2)) / 15;
+      const newY =
+        0.95 * prev.y +
+        (0.05 * (mousePosition.y - window.innerHeight / 2)) / 15;
+      return {
+        x: Math.abs(newX - prev.x) < 0.1 ? prev.x : newX,
+        y: Math.abs(newY - prev.y) < 0.1 ? prev.y : newY,
+      };
+    });
+  }, [mousePosition.x, mousePosition.y]);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setOffset((prev) => {
-        return {
-          x:
-            0.95 * prev.x +
-            (0.05 * (mousePosition.x - window.innerWidth / 2)) / 15,
-          y:
-            0.95 * prev.y +
-            (0.05 * (mousePosition.y - window.innerHeight / 2)) / 15,
-        };
-      });
-    }, 16);
+    const interval = setInterval(callback, 16);
 
-    return () => clearTimeout(interval);
-  }, [mousePosition.x, mousePosition.y]);
+    return () => {
+      clearInterval(interval);
+    };
+  }, [callback]);
+
+  const bubbleFloatClasses = clsx({
+    'absolute animate-float mix-blend-plus-lighter': true,
+    '[--float-length:0.5rem]': z < 2,
+    '[--float-length:1.5rem]': 2 <= z && z < 4,
+    '[--float-length:3rem]': 4 <= z && z < 6,
+  });
 
   return (
     <div
-      className='absolute animate-float mix-blend-plus-lighter'
+      className={bubbleFloatClasses}
       style={
         {
           top: `calc(${top} + ${(offset.y * z) / 4}px)`,
           left: `calc(${left} + ${(offset.x * z) / 4}px)`,
+          // top: `${top}`,
+          // left: `${left}`,
           zIndex: z,
           width: width || 'auto',
-          // zIndex: z,
-          // '--delay': `${delay * 200}ms`,
-          '--float-start': `-${1 / z}rem`,
-          '--float-end': `${1 / z}rem`,
+          // ['--float-length']: `-${z / 3}rem`,
+          testing: '3px',
         } as React.CSSProperties
       }
     >

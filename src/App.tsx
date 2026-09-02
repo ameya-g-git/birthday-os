@@ -6,8 +6,9 @@ import halftone from '/assets/halftone.png';
 import sun from '/assets/sun.png';
 import wave from '/assets/radial_wave.png';
 import rays from '/assets/radial_ray.png';
-import type { CSSProperties } from 'react';
 import Bubble from './components/Bubble';
+import type { CSSProperties } from 'react';
+import Countdown from './components/Countdown';
 
 export default function App() {
   const wavenumber = 20; // heh
@@ -138,7 +139,7 @@ export default function App() {
               </div>
             </div>
           </div>
-          {/* TODO: clock thing */}
+          <Countdown />
         </div>
       </div>
       <footer className='fixed bottom-0 w-full h-20 z-9 bg-medium'></footer>
