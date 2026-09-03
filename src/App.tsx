@@ -42,7 +42,7 @@ export default function App() {
             alt=''
           />
           <div id='bubbles' className='absolute w-full h-full'>
-            <Bubble top='-40%' left='-10%' width='40%' z={5} />
+            <Bubble top='-40%' left='-10%' width='40%' z={4} />
             <Bubble top='30%' left='5%' width='20%' z={3} />
             <Bubble top='40%' left='20%' width='15%' z={1} />
             <Bubble top='85%' left='30%' width='10%' z={3} />
