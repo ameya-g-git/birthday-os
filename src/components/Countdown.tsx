@@ -45,7 +45,7 @@ export default function Countdown() {
   );
 
   const textStyles = clsx(
-    'bg-linear-to-b from-[#056d6b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text ',
+    'bg-linear-to-b from-[#087d7b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text ',
   );
 
   // TODO: add little bubbles popping off of these guys when they squeeze (more bubbles the higher the time increment is)
