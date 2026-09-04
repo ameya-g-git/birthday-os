@@ -1,3 +1,4 @@
+import clsx from 'clsx';
 import { motion } from 'motion/react';
 import { useRef, useState, type ReactNode } from 'react';
 
@@ -21,9 +22,18 @@ export default function Button({
   const [isToggled, setIsToggled] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
+  const buttonStyles = clsx({
+    'relative bg-cyan-100/80 rounded-2xl cursor-pointer flex items-center justify-center': true,
+    'toggle-btn': toggleable,
+    bubble: !isToggled,
+    'toggle-btn-active bg-medium *:brightness-150 *:saturate-50 *:drop-shadow-sm *:drop-shadow-white/25 inset-shadow-sm':
+      isToggled,
+  });
+
   return (
     <motion.button
-      className={`bubble bg-cyan-100/80 rounded-2xl cursor-pointer flex items-center justify-center ${className}`}
+      className={`${buttonStyles} ${className}`}
+      title={title}
       onClick={(e) => {
         onClick(e as unknown as MouseEvent);
         if (buttonRef && buttonRef.current) buttonRef.current.blur();

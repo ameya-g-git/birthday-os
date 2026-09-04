@@ -248,3 +248,23 @@ img {
   left: 0;
   border-radius: 2rem;
 }
+
+.toggle-btn::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.125rem);
+  bottom: 0.5rem;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 1rem;
+  background-color: var(--toggle-active, #a4d3cd);
+}
+
+.toggle-btn-active {
+  box-shadow: inset 0px 0px 8px #e2ffff80;
+  --toggle-active: lightcyan;
+
+  &::after {
+    box-shadow: 0px 0px 8px #e2ffff80;
+  }
+}
