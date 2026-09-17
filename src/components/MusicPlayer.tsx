@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import localforage from 'localforage';
 import clsx from 'clsx';
 import { AnimatePresence, motion } from 'motion/react';
@@ -9,7 +9,8 @@ import pause from '/assets/pause.svg';
 import play from '/assets/play.svg';
 import shuffle from '/assets/shuffle.svg';
 
-import Youtube, { type YouTubeProps } from 'react-youtube';
+import Youtube from 'react-youtube';
+import { useMusicPlayer } from '../hooks/useMusicPlayer';
 
 interface props {
   className: string;
@@ -71,65 +72,47 @@ interface PlaylistVideo {
   videoId: string;
 }
 
-// TODO: maybe move all of this into a reducer?? this logic is getting quite complicated for a component
-
 export default function MusicPlayer({ className }: props) {
-  const [playlistVideos, setPlaylistVideos] = useState<PlaylistVideo[]>([]); // holds the list of pertinent information regarding playlist videos
-  const [currSongIndex, setCurrSongIndex] = useState(0); // index in the playlistVideos object
-  const [currSongDuration, setCurrSongDuration] = useState(0); // expressed in seconds
-  const [elapsedTime, setElapsedTime] = useState(0); // seconds since the start of the song, retrieved from player state
-  const [playQueue, setPlayQueue] = useState<string[]>([]); // holds videoIds of past songs (not indices as that could change if the playlist refreshes)
   const [shouldScroll, setShouldScroll] = useState(false); // holds whether or not the song title should scroll
-
-  const [loading, setLoading] = useState(true); // is true when the API request is sent but response isn't received
-  const [isShuffleOn, setIsShuffleOn] = useState(false);
-  const [isPaused, setIsPaused] = useState(true);
-  const [isScrolling, setIsScrolling] = useState(false);
 
   const titleBoxRef = useRef<HTMLDivElement>(null); // this and the ref below are used to determine if the song title should scroll based on width
   const titleTextRef = useRef<HTMLHeadingElement>(null);
   const playerRef = useRef<Youtube>(null);
 
-  const [playerOpts, setPlayerOpts] = useState<YouTubeProps['opts']>({
-    playerVars: {
-      autoplay: 0,
-    },
-  });
+  // TODO: easter eggs (one):
+  // * egg room ost
 
-  function getRandomSongIndex() {
-    let result = Math.floor(Math.random() * playlistVideos.length);
+  const {
+    playerState: { currSong, elapsedTime, playlistVideos, isLoading, isPlaying, isScrolling, isShuffleOn },
+    checkLoading,
+    updatePlaylist,
+    togglePause,
+    toggleShuffle,
+    setLoading,
+    scrollTime,
+    updateTime,
+    seekTime,
+    prevSong,
+    nextSong,
+    setRef,
+  } = useMusicPlayer([], playerRef);
 
-    // make sure next song is not within the last 5 songs in the queue cause then it doesn't really feel random
-    while (
-      playQueue
-        .slice(-5)
-        .map((vid) => playlistVideos.findIndex((pv) => pv.videoId === vid))
-        .includes(result)
-    ) {
-      result = Math.floor(Math.random() * playlistVideos.length);
-    }
-
-    return result;
-  }
-
-  function getPrevSongIndex() {
-    return currSongIndex <= 0 ? playlistVideos.length - 1 : currSongIndex - 1;
-  }
-
-  function getNextSongIndex() {
-    return currSongIndex >= playlistVideos.length - 1 ? 0 : currSongIndex + 1;
-  }
+  // const [playerOpts, setPlayerOpts] = useState<YouTubeProps['opts']>({
+  //   playerVars: {
+  //     autoplay: 0,
+  //   },
+  // });
 
   const checkElapsedTime = useCallback(() => {
-    console.log(isScrolling);
     if (!isScrolling && playerRef && playerRef.current !== null) {
-      setElapsedTime(Math.round(playerRef.current.getCurrentTime()));
+      updateTime(Math.round(playerRef.current.getCurrentTime()));
     }
-  }, [isScrolling]);
+  }, [isScrolling, updateTime]);
 
   // just a bunch of ref handling
   useEffect(() => {
     let durationInterval = 0;
+    // let checkLoadingInterval = 1;
 
     if (titleBoxRef && titleTextRef && titleBoxRef.current && titleTextRef.current) {
       if (titleTextRef.current.scrollWidth > titleBoxRef.current.scrollWidth) {
@@ -139,10 +122,14 @@ export default function MusicPlayer({ className }: props) {
       }
     }
 
-    durationInterval = setInterval(checkElapsedTime, 100);
+    durationInterval = setInterval(checkElapsedTime, 500);
+    // checkLoadingInterval = setInterval(checkLoading, 250);
 
-    return () => clearInterval(durationInterval);
-  }, [currSongIndex, titleTextRef, titleBoxRef, checkElapsedTime]);
+    return () => {
+      clearInterval(durationInterval);
+      // clearInterval(checkLoadingInterval);
+    };
+  }, [titleTextRef, titleBoxRef, checkElapsedTime, checkLoading]);
 
   useEffect(() => {
     // * promise-based implementation of setTimeout for use in async functions
@@ -219,8 +206,6 @@ export default function MusicPlayer({ className }: props) {
     // stores results in localforage to minimize API calls
     async function getPlaylistVideosAndLoop() {
       try {
-        let updateQueue = true;
-
         while (true) {
           // if property does not exist, make the date real old to trigger API
           const lastAPICall = await localforage
@@ -239,14 +224,14 @@ export default function MusicPlayer({ className }: props) {
             console.log('checking api for playlist updates...');
             // refresh playlist only if it's been 30 minutes past the previous API call
             firstVideoId = await updatePlaylistVideos().then((pv) => {
-              setPlaylistVideos(pv);
+              updatePlaylist(pv);
               return pv[0].videoId;
             });
           } else {
             firstVideoId = await localforage.getItem('ccbirthday-videos').then((pv) => {
               console.log('local results found, using those instead');
               if (isPlaylistVideoList(pv)) {
-                setPlaylistVideos(pv);
+                updatePlaylist(pv);
                 return pv[0].videoId;
               } else return '';
             });
@@ -256,24 +241,23 @@ export default function MusicPlayer({ className }: props) {
           if (!firstVideoId) {
             console.log('data from local storage is not correctly formed, using api...');
             firstVideoId = await updatePlaylistVideos().then((pv) => {
-              setPlaylistVideos(pv);
+              updatePlaylist(pv);
               return pv[0].videoId;
             });
           }
 
-          // if the queue is empty (on the first run of this loop), fill it with the first videoId
-          if (updateQueue) {
-            setPlayQueue([firstVideoId]);
-            setPlayerOpts((prev: YouTubeProps['opts']) => {
-              return {
-                ...prev,
-                playerVars: { ...prev.playerVars, autoplay: 1 },
-              };
-            });
-          }
+          // // if the queue is empty (on the first run of this loop), fill it with the first videoId
+          // if (updateQueue) {
+          //   setPlayQueue([firstVideoId]);
+          //   setPlayerOpts((prev: YouTubeProps['opts']) => {
+          //     return {
+          //       ...prev,
+          //       playerVars: { ...prev.playerVars, autoplay: 1 },
+          //     };
+          //   });
+          // }
 
           setLoading(false);
-          updateQueue = false;
 
           await delay(5); // repeat this check every 5 mins
         }
@@ -283,7 +267,7 @@ export default function MusicPlayer({ className }: props) {
     }
 
     getPlaylistVideosAndLoop();
-  }, []);
+  }, [setLoading, updatePlaylist]);
 
   // TODO: pause music on thumbnail click
   // yayy data accumulation works : )
@@ -293,9 +277,11 @@ export default function MusicPlayer({ className }: props) {
     'relative flex shrink-0 items-center justify-center overflow-hidden shadow-lg aspect-square rounded-4xl',
   );
 
+  console.log(currSong);
+
   return (
     <div className={`bubble flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
-      {loading ? (
+      {isLoading || playlistVideos.length === 0 || currSong.duration < 0 ? (
         <>
           <div className={playerStyles}>
             <div className="w-full h-full animate-pulse bg-medium/20"></div>
@@ -305,109 +291,84 @@ export default function MusicPlayer({ className }: props) {
             <h4 className="pl-2 text-3xl text-transparent max-w-32 rounded-xl font-pixel bg-medium/20 ">idk...</h4>
           </div>
         </>
-      ) : 0 <= currSongIndex && currSongIndex < playlistVideos.length ? (
+      ) : currSong ? ( // basic test to see if currSong is loaded properly
         <>
           <div className={`${playerStyles} thumbnail`}>
-            <img
-              src={playlistVideos[currSongIndex].thumbnail.url}
-              alt=""
-              className="object-cover w-auto h-auto scale-102 min-h-4/3"
-            />
+            <img src={currSong.thumbnail.url} alt="" className="object-cover w-auto h-auto scale-102 min-h-4/3" />
           </div>
+
           <div
             ref={(elem) => {
               if (elem) titleBoxRef.current = elem;
             }}
-            className="flex flex-col gap-4 grow text-medium"
+            className="flex flex-col justify-between h-full pb-4 grow text-medium"
           >
-            <h3
-              ref={(elem) => {
-                if (elem) titleTextRef.current = elem;
-              }}
-              className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4"
-            >
-              {/* hacky fix to have the correct height lol */}
-              <span className="text-transparent">h</span>
-              <motion.span
-                className="absolute w-min"
-                key={playlistVideos[currSongIndex].videoId}
-                initial={{ left: '0.25rem', right: 'auto' }}
-                animate={shouldScroll ? { left: 'auto', right: '0.25rem' } : 'initial'}
-                transition={{
-                  repeat: Infinity,
-                  repeatType: 'reverse',
-                  delay: 3,
-                  repeatDelay: 5,
-                  duration: 7,
-                  ease: 'linear',
+            <div className="flex flex-col w-full gap-4">
+              <h3
+                ref={(elem) => {
+                  if (elem) titleTextRef.current = elem;
                 }}
+                className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4"
               >
-                {playlistVideos[currSongIndex].title}
-              </motion.span>
-            </h3>
-            <h4 className="pl-2 text-3xl font-pixel">{playlistVideos[currSongIndex].artist.split(' - Topic')[0]}</h4>
-            <div className="flex flex-col items-center w-full grow">
-              <div className="flex flex-col w-full">
+                {/* hacky fix to have the correct height lol */}
+                <span className="text-transparent">h</span>
+                <motion.span
+                  className="absolute w-min"
+                  key={currSong.videoId}
+                  initial={{ left: '0.25rem', right: 'auto' }}
+                  animate={shouldScroll ? { left: 'auto', right: '0.25rem' } : 'initial'}
+                  transition={{
+                    repeat: Infinity,
+                    repeatType: 'reverse',
+                    delay: 3,
+                    repeatDelay: 5,
+                    duration: 7,
+                    ease: 'linear',
+                  }}
+                >
+                  {currSong.title}
+                </motion.span>
+              </h3>
+              <h4 className="pl-2 text-3xl font-pixel">{currSong.artist.split(' - Topic')[0]}</h4>
+            </div>
+            <div className="flex flex-col items-center w-full gap-2 pl-2">
+              <div className="flex flex-col w-full gap-2">
                 <input
                   type="range"
                   min={0}
-                  max={currSongDuration}
+                  max={currSong.duration}
                   value={elapsedTime}
+                  className="w-full h-1 rounded-full appearance-none bg-medium/20"
+                  style={{
+                    backgroundImage: `linear-gradient(to right, var(--medium) ${Math.round((elapsedTime / currSong.duration) * 100)}%, transparent ${Math.round((elapsedTime / currSong.duration) * 100) + 1}%)`,
+                  }}
                   onChange={(e) => {
-                    setIsScrolling(true);
-                    setElapsedTime(Number(e.target.value));
+                    scrollTime(Number(e.target.value));
                   }}
                   onMouseUp={() => {
-                    setIsScrolling(false);
-                    if (playerRef && playerRef.current) playerRef.current.seekTo(elapsedTime);
+                    if (playerRef && playerRef.current) seekTime();
                   }}
                   onKeyUp={() => {
-                    setIsScrolling(false);
-                    if (playerRef && playerRef.current) playerRef.current.seekTo(elapsedTime);
+                    if (playerRef && playerRef.current) seekTime();
                   }}
                   onTouchEnd={() => {
-                    setIsScrolling(false);
-                    if (playerRef && playerRef.current) playerRef.current.seekTo(elapsedTime);
+                    if (playerRef && playerRef.current) seekTime();
                   }}
                 />
                 <div className="flex justify-between">
                   <span>{`${Math.floor(elapsedTime / 60)}:${String(elapsedTime % 60).padStart(2, '0')}`}</span>
-                  <span>{`${Math.floor(currSongDuration / 60)}:${String(currSongDuration % 60).padStart(2, '0')}`}</span>
+                  <span>{`${Math.floor(currSong.duration / 60)}:${String(currSong.duration % 60).padStart(2, '0')}`}</span>
                 </div>
               </div>
               <div className="flex flex-row h-16 gap-2">
-                <Button
-                  onClick={() => {
-                    let prevSongIndex;
-                    if (playQueue.length <= 1) {
-                      prevSongIndex = isShuffleOn ? getRandomSongIndex() : getPrevSongIndex();
-                      setPlayQueue([playlistVideos[prevSongIndex].videoId]);
-                    } else {
-                      const prevVideoId = playQueue[playQueue.length - 2];
-                      setPlayQueue((prev) => prev.slice(0, -1));
-                      prevSongIndex = playlistVideos.findIndex((pv) => pv.videoId === prevVideoId);
-                    }
-                    setIsPaused(false);
-                    setCurrSongIndex(prevSongIndex);
-                  }}
-                  className="w-16 h-16"
-                >
+                <Button onClick={prevSong} className="w-16 h-16">
                   <img src={prev} className="w-3/5" />
                 </Button>
-                <Button
-                  onClick={() => {
-                    if (playerRef && playerRef.current) {
-                      if (isPaused) playerRef.current.playVideo();
-                      else playerRef.current.pauseVideo();
-                    }
-                    setIsPaused((prev) => !prev);
-                  }}
-                  className="w-16 h-16"
-                >
+                <Button onClick={togglePause} className="w-16 h-16">
                   <AnimatePresence mode="wait">
                     <motion.img
-                      key={isPaused ? 'play' : 'pause'}
-                      src={isPaused ? play : pause}
+                      key={isPlaying ? 'pause' : 'play'}
+                      src={isPlaying ? pause : play}
                       initial={{ scale: 0 }}
                       animate={{ scale: 1 }}
                       exit={{ scale: 0 }}
@@ -418,25 +379,10 @@ export default function MusicPlayer({ className }: props) {
                     />
                   </AnimatePresence>
                 </Button>
-                <Button
-                  onClick={() => {
-                    const newSongIndex = isShuffleOn ? getRandomSongIndex() : getNextSongIndex();
-
-                    setPlayQueue((prev) => [...prev, playlistVideos[newSongIndex].videoId]);
-                    setIsPaused(false);
-                    setCurrSongIndex(newSongIndex);
-                  }}
-                  className="w-16 h-16"
-                >
+                <Button onClick={nextSong} className="w-16 h-16">
                   <img src={next} className="w-3/5" />
                 </Button>
-                <Button
-                  toggleable
-                  onClick={() => {
-                    setIsShuffleOn((prev) => !prev);
-                  }}
-                  className="w-16 h-16 "
-                >
+                <Button toggled={isShuffleOn} onClick={toggleShuffle} className="w-16 h-16 ">
                   <img src={shuffle} className="w-3/5" />
                 </Button>
               </div>
@@ -445,20 +391,21 @@ export default function MusicPlayer({ className }: props) {
               too much work? */}
             </div>
           </div>
-          <Youtube
-            ref={playerRef}
-            onReady={(e) => {
-              setCurrSongDuration(e.target.getDuration());
-              playerRef.current = e.target;
-            }}
-            videoId={playlistVideos[currSongIndex].videoId}
-            opts={playerOpts}
-            className="absolute right-0 -bottom-6/5"
-          />
         </>
       ) : (
         <></> // TODO: create failure interface (simple enough, just a big frowny face with a small message)
       )}
+      <Youtube
+        key={currSong.videoId}
+        onReady={(e) => {
+          console.log('eh');
+          playerRef.current = e.target;
+          setRef(playerRef as RefObject<Youtube>);
+        }}
+        videoId={currSong.videoId}
+        opts={{ playerVars: { autoplay: 1 } }} // TODO: need to fix the autoplay
+        className="absolute right-0 -bottom-6/5"
+      />
     </div>
   );
 }

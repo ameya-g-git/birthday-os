@@ -5,29 +5,22 @@ import { useRef, useState, type ReactNode } from 'react';
 interface ButtonProps {
   children: ReactNode;
   className?: string;
-  toggleable?: boolean;
+  toggled?: boolean;
   onClick: (e: MouseEvent) => void;
   title?: string;
 }
 
-export default function Button({
-  className,
-  onClick,
-  toggleable = false,
-  children = null,
-  title,
-}: ButtonProps) {
+export default function Button({ className, onClick, toggled, children = null, title }: ButtonProps) {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
-  const [isToggled, setIsToggled] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const buttonStyles = clsx({
     'relative bg-cyan-100/80 rounded-2xl cursor-pointer flex items-center justify-center': true,
-    'toggle-btn': toggleable,
-    bubble: !isToggled,
+    'toggle-btn': toggled !== undefined,
+    bubble: !toggled,
     'toggle-btn-active bg-medium *:brightness-150 *:saturate-50 *:drop-shadow-sm *:drop-shadow-white/25 inset-shadow-sm':
-      isToggled,
+      toggled,
   });
 
   return (
@@ -37,7 +30,6 @@ export default function Button({
       onClick={(e) => {
         onClick(e as unknown as MouseEvent);
         if (buttonRef && buttonRef.current) buttonRef.current.blur();
-        if (toggleable) setIsToggled((prev) => !prev);
       }}
       ref={buttonRef}
       onFocus={() => setIsFocused(true)}
