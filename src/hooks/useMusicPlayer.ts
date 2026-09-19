@@ -15,6 +15,7 @@ interface PlaylistVideo {
 interface MusicPlayerState {
   playerState: {
     isShuffleOn: boolean;
+    isLoopOn: boolean;
     isPlaying: boolean;
     isScrolling: boolean;
     isLoading: boolean;
@@ -35,10 +36,12 @@ interface Action {
     | 'UPDATE_PLAYLIST'
     | 'TOGGLE_PAUSE'
     | 'TOGGLE_SHUFFLE'
+    | 'TOGGLE_LOOP'
     | 'SET_LOADING'
     | 'SCROLL_TIME'
     | 'UPDATE_TIME'
     | 'SEEK_TIME'
+    | 'SET_SONG'
     | 'PREV_SONG'
     | 'NEXT_SONG'
     | 'SET_REF';
@@ -50,7 +53,7 @@ interface UpdatePlaylistAction extends Action {
 }
 
 interface UpdateTimeAction extends Action {
-  type: 'UPDATE_TIME' | 'SET_LOADING';
+  type: 'UPDATE_TIME' | 'SCROLL_TIME' | 'SET_LOADING';
   value: number;
 }
 
@@ -62,6 +65,11 @@ interface SetRefAction extends Action {
 interface SetLoadingAction extends Action {
   type: 'SET_LOADING';
   isLoading: boolean;
+}
+
+interface SetSongAction extends Action {
+  type: 'SET_SONG';
+  videoId: string;
 }
 
 function playlistVideoReducer(state: MusicPlayerState, action: Action) {
@@ -111,8 +119,6 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
       return state;
     }
     case 'UPDATE_PLAYLIST': {
-      // take in the list of playlistVideos, update here
-      // unfortunately reducers should not be having side effects
       const { playlistVideos } = action as UpdatePlaylistAction;
 
       const newState: MusicPlayerState = {
@@ -152,6 +158,17 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
         playerState: {
           ...state.playerState,
           isShuffleOn: !state.playerState.isShuffleOn,
+        },
+      };
+
+      return newState;
+    }
+    case 'TOGGLE_LOOP': {
+      const newState: MusicPlayerState = {
+        ...state,
+        playerState: {
+          ...state.playerState,
+          isLoopOn: !state.playerState.isLoopOn,
         },
       };
 
@@ -216,12 +233,26 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
 
       return newState;
     }
+    case 'SET_SONG': {
+      const { videoId } = action as SetSongAction;
+      const newState: MusicPlayerState = {
+        ...state,
+        currSong: {
+          ...state.currSong,
+          index: state.playlistVideos.findIndex((pv) => pv.videoId === videoId),
+        },
+      };
+
+      return newState;
+    }
     case 'NEXT_SONG': {
       const { isShuffleOn } = state.playerState;
       let newSongIndex;
 
       if (isShuffleOn) newSongIndex = getRandomSongIndex();
       else newSongIndex = getNextSongIndex();
+
+      const newQueue = [...state.playQueue, state.playlistVideos[newSongIndex].videoId];
 
       const newState: MusicPlayerState = {
         ...state,
@@ -232,7 +263,9 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
         currSong: {
           ...state.currSong,
           index: newSongIndex,
+          elapsedTime: 0,
         },
+        playQueue: newQueue,
       };
 
       return newState;
@@ -263,6 +296,7 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
         currSong: {
           ...state.currSong,
           index: newSongIndex,
+          elapsedTime: 0,
         },
         playQueue: newQueue,
       };
@@ -290,6 +324,7 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
   const [musicPlayerState, dispatch] = useReducer(playlistVideoReducer, {
     playerState: {
       isShuffleOn: false,
+      isLoopOn: false,
       isPlaying: false,
       isScrolling: false,
       isLoading: true,
@@ -303,18 +338,6 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     playlistVideos: [...initialVideos],
     playQueue: [],
   });
-
-  //   interface Action {
-  //   type:
-  //     | 'CHECK_LOADING'
-  //     | 'UPDATE_PLAYLIST'
-  //     | 'TOGGLE_PAUSE'
-  //     | 'TOGGLE_SHUFFLE'
-  //     | 'UPDATE_TIME'
-  //     | 'SEEK_TIME'
-  //     | 'PREV_SONG'
-  //     | 'NEXT_SONG';
-  // }
 
   const checkLoading = useCallback(() => {
     dispatch({
@@ -334,12 +357,16 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     dispatch({ type: 'TOGGLE_SHUFFLE' });
   }, []);
 
+  const toggleLoop = useCallback(() => {
+    dispatch({ type: 'TOGGLE_LOOP' });
+  }, []);
+
   const setLoading = useCallback((isLoading: boolean) => {
     dispatch({ type: 'SET_LOADING', isLoading } as SetLoadingAction);
   }, []);
 
   const scrollTime = useCallback((value: number) => {
-    dispatch({ type: 'SET_LOADING', value } as UpdateTimeAction);
+    dispatch({ type: 'SCROLL_TIME', value } as UpdateTimeAction);
   }, []);
 
   const updateTime = useCallback((value: number) => {
@@ -348,6 +375,10 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
 
   const seekTime = useCallback(() => {
     dispatch({ type: 'SEEK_TIME' });
+  }, []);
+
+  const setSong = useCallback((videoId: string) => {
+    dispatch({ type: 'SET_SONG', videoId } as SetSongAction);
   }, []);
 
   const prevSong = useCallback(() => {
@@ -376,10 +407,12 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     updatePlaylist,
     togglePause,
     toggleShuffle,
+    toggleLoop,
     setLoading,
     scrollTime,
     updateTime,
     seekTime,
+    setSong,
     prevSong,
     nextSong,
     setRef,
