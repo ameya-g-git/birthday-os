@@ -30,13 +30,11 @@
   @keyframes float {
     0%,
     100% {
-      transform: translateY(var(--float-offset, 0))
-        translateY(var(--float-length, 1.25rem));
+      transform: translateY(var(--float-offset, 0)) translateY(var(--float-length, 1.25rem));
     }
 
     50% {
-      transform: translateY(var(--float-offset, 0))
-        translateY(calc(-1 * var(--float-length, 1.25rem)));
+      transform: translateY(var(--float-offset, 0)) translateY(calc(-1 * var(--float-length, 1.25rem)));
     }
   }
 
@@ -47,10 +45,6 @@
     100% {
       transform: scaleY(1) scaleX(1);
     }
-  }
-
-  @keyframes shadowHover {
-    /* what the shadow do when the hover happens (more transparent and moves down a bit) */
   }
 }
 
@@ -139,6 +133,10 @@
   }
 }
 
+/* ::-webkit-scrollbar-track {
+  display: none;
+} */
+
 body {
   display: fixed;
   position: relative;
@@ -170,12 +168,7 @@ body::before {
 }
 
 .bubble {
-  background-image: linear-gradient(
-    to bottom,
-    #e2ffffcc 20%,
-    #e2ffff33 70%,
-    #e2ffffcc 100%
-  );
+  background-image: linear-gradient(to bottom, #e2ffffcc 20%, #e2ffff33 70%, #e2ffffcc 100%);
   box-shadow: inset 0px 5px 15px #ffffff80;
 }
 
