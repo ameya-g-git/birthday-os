@@ -40,9 +40,7 @@ export default function Countdown() {
     'relative flex flex-col items-center h-full text-2xl italic font-normal grow text-dark ',
   );
 
-  const timerStyles = clsx(
-    'bubble w-28 h-full flex items-center justify-center rounded-3xl transition-transform ',
-  );
+  const timerStyles = clsx('bubble w-28 h-full flex items-center justify-center rounded-3xl transition-transform ');
 
   const textStyles = clsx(
     'bg-linear-to-b from-[#087d7b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text ',
@@ -50,7 +48,7 @@ export default function Countdown() {
 
   // TODO: add little bubbles popping off of these guys when they squeeze (more bubbles the higher the time increment is)
   return (
-    <div className='relative flex flex-row items-center gap-2 text-dark text-[2.75rem] min-h-24 font-sans font-bold '>
+    <div className="relative flex flex-row items-center gap-2 text-dark text-[2.75rem] min-h-24 font-sans font-bold ">
       {clock.map((elem, i) => (
         <>
           <div className={containerStyles}>
@@ -71,7 +69,7 @@ export default function Countdown() {
             >
               <div className={textStyles}>{elem}</div>
             </motion.div>
-            <span className='absolute top-13/12'>{denoms[i]}</span>
+            <span className="absolute top-13/12">{denoms[i]}</span>
           </div>
           {i < 3 && ':'}
         </>

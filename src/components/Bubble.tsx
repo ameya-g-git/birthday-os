@@ -20,11 +20,8 @@ export default function Bubble({ top, left, z = 1, width }: props) {
   });
   const callback = useCallback(() => {
     setOffset((prev) => {
-      const newX =
-        0.95 * prev.x + (0.05 * (mousePosition.x - window.innerWidth / 2)) / 15;
-      const newY =
-        0.95 * prev.y +
-        (0.05 * (mousePosition.y - window.innerHeight / 2)) / 15;
+      const newX = 0.95 * prev.x + (0.05 * (mousePosition.x - window.innerWidth / 2)) / 15;
+      const newY = 0.95 * prev.y + (0.05 * (mousePosition.y - window.innerHeight / 2)) / 15;
       return {
         x: Math.abs(newX - prev.x) < 0.1 ? prev.x : newX,
         y: Math.abs(newY - prev.y) < 0.1 ? prev.y : newY,
@@ -65,8 +62,8 @@ export default function Bubble({ top, left, z = 1, width }: props) {
     >
       <img
         src={bubble}
-        alt=''
-        className='w-full opacity-10 aspect-square'
+        alt=""
+        className="w-full opacity-10 aspect-square"
         style={{
           filter: `blur(${2 * Math.abs(4 - z)}px)`,
         }}
