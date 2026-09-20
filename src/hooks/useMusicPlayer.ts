@@ -19,15 +19,19 @@ interface MusicPlayerState {
     isPlaying: boolean;
     isScrolling: boolean;
     isLoading: boolean;
+    autoplay: 0 | 1;
   };
   currSong: {
     index: number;
     duration: number;
     elapsedTime: number;
   };
+  playQueue: {
+    queue: string[];
+    index: number;
+  };
   playerRef: RefObject<YouTube | null>;
   playlistVideos: PlaylistVideo[];
-  playQueue: string[];
 }
 
 interface Action {
@@ -87,7 +91,7 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
 
     // make sure next song is not within the last 5 songs in the queue cause then it doesn't really feel random
     while (
-      playQueue
+      playQueue.queue
         .slice(-5)
         .map((vid) => playlistVideos.findIndex((pv) => pv.videoId === vid))
         .includes(result)
@@ -106,6 +110,16 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
     return index >= playlistVideos.length - 1 ? 0 : index + 1;
   }
 
+  function enqueuePQ(playQueue: { queue: string[]; index: number }, videoId: string) {
+    const { queue, index } = playQueue;
+    return index < 50
+      ? {
+          queue: [...queue.slice(0, index), videoId],
+          index: index + 1,
+        }
+      : { queue: [...queue.slice(1, index), videoId], index };
+  }
+
   switch (action.type) {
     case 'CHECK_LOADING': {
       const { playerRef } = state;
@@ -120,6 +134,7 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
     }
     case 'UPDATE_PLAYLIST': {
       const { playlistVideos } = action as UpdatePlaylistAction;
+      const { playQueue, currSong } = state;
 
       const newState: MusicPlayerState = {
         ...state,
@@ -128,7 +143,10 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
           isLoading: false,
         },
         playlistVideos,
-        playQueue: state.playQueue.length === 0 ? [playlistVideos[0].videoId] : state.playQueue,
+        playQueue: {
+          queue: playQueue.queue.length === 0 ? [playlistVideos[currSong.index].videoId] : state.playQueue.queue,
+          index: playQueue.queue.length === 0 ? 0 : playQueue.index,
+        },
       };
 
       return newState;
@@ -235,71 +253,99 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
     }
     case 'SET_SONG': {
       const { videoId } = action as SetSongAction;
+
       const newState: MusicPlayerState = {
         ...state,
+        playerState: {
+          ...state.playerState,
+          autoplay: 1,
+        },
         currSong: {
           ...state.currSong,
           index: state.playlistVideos.findIndex((pv) => pv.videoId === videoId),
         },
+        playQueue: enqueuePQ(state.playQueue, videoId),
       };
 
       return newState;
     }
     case 'NEXT_SONG': {
-      const { isShuffleOn } = state.playerState;
+      const { playerState, playQueue } = state;
+      const { isShuffleOn } = playerState;
+
       let newSongIndex;
 
       if (isShuffleOn) newSongIndex = getRandomSongIndex();
       else newSongIndex = getNextSongIndex();
 
-      const newQueue = [...state.playQueue, state.playlistVideos[newSongIndex].videoId];
+      const newSongId = playlistVideos[newSongIndex].videoId;
 
       const newState: MusicPlayerState = {
         ...state,
         playerState: {
           ...state.playerState,
           isPlaying: true,
+          isLoopOn: false,
+          autoplay: 1,
         },
         currSong: {
           ...state.currSong,
           index: newSongIndex,
           elapsedTime: 0,
         },
-        playQueue: newQueue,
+        playQueue: enqueuePQ(playQueue, newSongId),
       };
 
       return newState;
     }
     case 'PREV_SONG': {
       const { isShuffleOn } = state.playerState;
-      const { playQueue, playlistVideos } = state;
-      const newQueue = [...playQueue];
+      const { playlistVideos, playerState } = state;
+      const { queue, index } = state.playQueue;
 
-      let newSongIndex;
+      let newState: MusicPlayerState;
 
-      if (playQueue.length <= 1) {
-        newSongIndex = isShuffleOn ? getRandomSongIndex() : getPrevSongIndex();
+      // if queue has only one song or less, grab the previous song in the playlist à la `NEXT_SONG`
+      if (queue.length <= 1) {
+        const prevSongIndex = isShuffleOn ? getRandomSongIndex() : getPrevSongIndex();
+        newState = {
+          ...state,
+          playerState: {
+            ...state.playerState,
+            isPlaying: true,
+            isLoopOn: false,
+            autoplay: 1,
+          },
+          currSong: {
+            ...state.currSong,
+            index: prevSongIndex,
+            elapsedTime: 0,
+          },
+          playQueue: {
+            queue: [playlistVideos[prevSongIndex].videoId],
+            index: 0,
+          },
+        };
       } else {
-        newQueue.pop(); // remove the current song from the queue
-        const prevSongId = newQueue.pop();
-        newSongIndex = playlistVideos.findIndex((pv) => pv.videoId === prevSongId);
+        // otherwise, just decrement the playqueue index and replace currSong.index appropriately
+        newState = {
+          ...state,
+          playerState: {
+            ...state.playerState,
+            isPlaying: true,
+            isLoopOn: false,
+          },
+          currSong: {
+            ...state.currSong,
+            index: playlistVideos.findIndex((pv) => pv.videoId === queue[index - 1]),
+            elapsedTime: 0,
+          },
+          playQueue: {
+            ...state.playQueue,
+            index: index - 1,
+          },
+        };
       }
-
-      newQueue.push(playlistVideos[newSongIndex].videoId);
-
-      const newState: MusicPlayerState = {
-        ...state,
-        playerState: {
-          ...state.playerState,
-          isPlaying: true,
-        },
-        currSong: {
-          ...state.currSong,
-          index: newSongIndex,
-          elapsedTime: 0,
-        },
-        playQueue: newQueue,
-      };
 
       return newState;
     }
@@ -328,6 +374,7 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
       isPlaying: false,
       isScrolling: false,
       isLoading: true,
+      autoplay: 0,
     },
     currSong: {
       index: 0,
@@ -336,7 +383,7 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     },
     playerRef,
     playlistVideos: [...initialVideos],
-    playQueue: [],
+    playQueue: { queue: [], index: -1 },
   });
 
   const checkLoading = useCallback(() => {

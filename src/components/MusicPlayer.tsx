@@ -78,7 +78,7 @@ export default function MusicPlayer({ className }: props) {
   const [shouldScroll, setShouldScroll] = useState(false); // holds whether or not the song title should scroll
   const [thumbnailDirection, setThumbnailDirection] = useState<'left' | 'right'>('right'); // holds which direction the thumbnail should exit to when transitioning songs
   const [randomThumbnails, setRandomThumbnails] = useState<number[]>([]); // random indices for thumbnails for neat effect when hovering over song thumbnail
-  const [showPlaylist, setShowPlaylist] = useState(false);
+  const [showPlaylist, setShowPlaylist] = useState(false); // whether to show the playlist modal
 
   const titleBoxRef = useRef<HTMLDivElement>(null); // this and the ref below are used to determine if the song title should scroll based on width
   const titleTextRef = useRef<HTMLSpanElement>(null);
@@ -92,7 +92,17 @@ export default function MusicPlayer({ className }: props) {
   // animations for each song holy moly skull
 
   const {
-    playerState: { currSong, elapsedTime, playlistVideos, isLoading, isPlaying, isScrolling, isShuffleOn, isLoopOn },
+    playerState: {
+      currSong,
+      elapsedTime,
+      playlistVideos,
+      isLoading,
+      isPlaying,
+      isScrolling,
+      isShuffleOn,
+      isLoopOn,
+      autoplay,
+    },
     checkLoading,
     updatePlaylist,
     togglePause,
@@ -117,6 +127,7 @@ export default function MusicPlayer({ className }: props) {
   // just a bunch of ref handling
   useEffect(() => {
     let durationInterval = 0;
+    let checkLoadingInterval = 0;
 
     // timeout added since titleBoxRef's scrollWidth is not correct immediately on effect run
     setTimeout(() => {
@@ -130,11 +141,16 @@ export default function MusicPlayer({ className }: props) {
     }, 100);
 
     durationInterval = setInterval(checkElapsedTime, 200);
+    checkLoadingInterval = setInterval(() => {
+      checkLoading();
+    }, 200);
 
     return () => {
       clearInterval(durationInterval);
+      clearInterval(checkLoadingInterval);
     };
   }, [checkElapsedTime, checkLoading, currSong.videoId]);
+  // currSong.videoId is added here to refresh the ref width check for each different song
 
   useEffect(() => {
     // * promise-based implementation of setTimeout for use in async functions
@@ -281,14 +297,15 @@ export default function MusicPlayer({ className }: props) {
     }),
   };
 
-  console.log(randomThumbnails);
-
+  // TODO: still need to design that input bar thumb lol
+  // TODO: playlist search functionality? it's looking like we will have many a song which will be annoying to look through
   // TODO: perhaps remove isLoading from this top ternary conditional and only use it when the iframe is loading?
-  // could also then be useful to forbid player operations until the iframe is loaded
+  // could also then be useful to forbid player operations until the iframe is loaded, since going to the prev/next song
+  // then pressing play shortly after can cause some nonsense to happen. actually why does that happen?
 
   return (
     <div className={`bubble flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
-      {isLoading || playlistVideos.length === 0 || currSong.duration < 0 ? (
+      {playlistVideos.length === 0 || currSong.duration < 0 ? (
         <>
           <div className={playerStyles}>
             <div className="w-full h-full animate-pulse bg-medium/20"></div>
@@ -300,10 +317,14 @@ export default function MusicPlayer({ className }: props) {
         </>
       ) : currSong ? ( // basic test to see if currSong is loaded properly
         <>
+          {/* 
+            MARK: thumbnail
+          */}
           <AnimatePresence mode="popLayout" custom={thumbnailDirection}>
             {randomThumbnails.length > 0 &&
               randomThumbnails.map((thumbIndex, i) => (
                 <motion.div
+                  key={`thumbnailHover${thumbIndex}-${i}`}
                   className={`${playerStyles} thumbnail absolute w-52 shadow-none`}
                   initial={{ rotate: 0, translateX: 0, opacity: 1 }}
                   animate={{
@@ -326,12 +347,12 @@ export default function MusicPlayer({ className }: props) {
               initial="start"
               animate="center"
               exit="end"
+              title="click to show playlist!"
               key={currSong.thumbnail.url}
               className={`${playerStyles} relative thumbnail cursor-pointer hover:brightness-110 hover:scale-105 hover:active:scale-95 transition-[scale,brightness]`}
               onMouseDown={(e) => {
-                e.preventDefault();
                 e.stopPropagation();
-                setShowPlaylist(true);
+                setShowPlaylist((prev) => !prev);
                 setRandomThumbnails([]);
               }}
               onHoverStart={() =>
@@ -346,7 +367,9 @@ export default function MusicPlayer({ className }: props) {
               <img src={currSong.thumbnail.url} alt="" className="object-cover w-auto h-auto scale-102 min-h-4/3" />
             </motion.div>
           </AnimatePresence>
-          {/* playlist song selector */}
+          {/* 
+            MARK: playlist
+          */}
           <AnimatePresence>
             {showPlaylist && (
               <motion.div
@@ -360,31 +383,40 @@ export default function MusicPlayer({ className }: props) {
                 <div className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip scrollbar-thin scrollbar-track-dark/2 scrollbar-thumb-medium/50 rounded-3xl mask-y-from-95% mask-y-to-100%">
                   {playlistVideos.map((pv) => (
                     <button
+                      key={`playlist-${pv.videoId}`}
                       onClick={() => {
                         setSong(pv.videoId);
                         setShowPlaylist(false);
                         if (!isPlaying) togglePause();
                       }}
-                      className="flex flex-row cursor-pointer gap-2 p-2 transition-colors duration-500 h-28 shrink-0 hover:[&>div:first-child]:scale-110 hover:[&>div:first-child]:shadow-md hover:[&>div:first-child]:rotate-6 hover:bg-light/90 hover:inset-shadow-sm hover:inset-shadow-light rounded-3xl overflow-visible"
+                      className="relative flex flex-row cursor-pointer gap-2 p-2 transition-colors duration-500 h-28 shrink-0 hover:[&>div:first-child]:scale-110 hover:[&>div:first-child]:shadow-md hover:[&>div:first-child]:rotate-6 hover:bg-light/90 hover:inset-shadow-sm hover:inset-shadow-light rounded-3xl overflow-visible"
                     >
                       <div className="flex items-center h-full overflow-hidden transition-transform shadow-medium/50 shrink-0 aspect-square rounded-3xl">
                         <img src={pv.thumbnail.url} className="object-cover w-auto h-auto min-h-4/3 " alt="" />
                       </div>
                       <div className="flex flex-col min-w-0">
-                        <span className="-mb-1 overflow-hidden text-2xl font-clock text-medium text-nowrap text-ellipsis">
+                        <span
+                          title={pv.title}
+                          className="-mb-1 overflow-hidden text-2xl font-clock text-medium text-nowrap text-ellipsis"
+                        >
                           {pv.title}
                         </span>
                         <span className="pl-1 text-xl w-max font-pixel text-medium text-nowrap text-ellipsis">
                           {pv.artist.split(' - Topic')[0]}
                         </span>
                       </div>
+                      {currSong.videoId === pv.videoId && (
+                        <div className="absolute w-2 h-2 -translate-y-1/2 rounded-full bg-dark top-1/2 right-4 animate-ping" />
+                      )}
                     </button>
                   ))}
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
-          {/* song info */}
+          {/* 
+            MARK: song info
+          */}
           <div ref={titleBoxRef} className="flex flex-col justify-between h-full py-2 grow text-medium">
             <AnimatePresence mode="popLayout">
               <motion.div
@@ -394,7 +426,10 @@ export default function MusicPlayer({ className }: props) {
                 exit={{ translateY: '2rem', opacity: 0 }}
                 className="flex flex-col w-auto min-w-full gap-4"
               >
-                <h3 className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4">
+                <h3
+                  title={currSong.title}
+                  className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4"
+                >
                   {/* hacky fix to have the correct height lol */}
                   <span className="text-transparent">h</span>
                   <motion.span
@@ -517,7 +552,7 @@ export default function MusicPlayer({ className }: props) {
           } else if (isPlaying) nextSong();
         }}
         videoId={currSong.videoId}
-        opts={{ playerVars: { autoplay: 1 } }} // TODO: need to fix the autoplay
+        opts={{ playerVars: { autoplay } }} // TODO: need to fix the autoplay
         className="absolute right-0 -bottom-6/5"
       />
     </div>
