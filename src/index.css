@@ -172,6 +172,29 @@ body::before {
   box-shadow: inset 0px 5px 15px #ffffff80;
 }
 
+#player-time {
+  -webkit-appearance: none;
+  appearance: none;
+
+  &::-webkit-slider-thumb,
+  &::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    background: var(--medium);
+  }
+
+  &::-webkit-slider-thumb:hover,
+  &::-moz-range-thumb:hover {
+    filter: brightness(1.25);
+  }
+
+  &::-webkit-slider-thumb:active,
+  &::-moz-range-thumb:active {
+    background: var(--dark);
+  }
+}
+
 /* body::after {
   content: '';
   display: block;

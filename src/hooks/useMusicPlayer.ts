@@ -48,7 +48,8 @@ interface Action {
     | 'SET_SONG'
     | 'PREV_SONG'
     | 'NEXT_SONG'
-    | 'SET_REF';
+    | 'SET_REF'
+    | 'ADD_EGG';
 }
 
 interface UpdatePlaylistAction extends Action {
@@ -76,13 +77,12 @@ interface SetSongAction extends Action {
   videoId: string;
 }
 
-function playlistVideoReducer(state: MusicPlayerState, action: Action) {
-  // update playlist
-  // pause / play music
-  // shuffle
-  // next song (accounting for shuffle and no shuffle)
-  // prev song (ditto)
+interface EggAction extends Action {
+  type: 'ADD_EGG';
+  eggIndex: number;
+}
 
+function playlistVideoReducer(state: MusicPlayerState, action: Action) {
   const { playlistVideos, playQueue } = state;
   const { index } = state.currSong;
 
@@ -147,6 +147,52 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
           queue: playQueue.queue.length === 0 ? [playlistVideos[currSong.index].videoId] : state.playQueue.queue,
           index: playQueue.queue.length === 0 ? 0 : playQueue.index,
         },
+      };
+
+      return newState;
+    }
+    case 'ADD_EGG': {
+      const { playlistVideos } = state;
+      const { eggIndex } = action as EggAction;
+
+      const newPlaylistVideos = [
+        ...playlistVideos.slice(0, eggIndex),
+        {
+          title: 'Scarlet Forest - DELTARUNE Piano Collections, Vol. 1',
+          artist: 'Toby Fox & Trevor Alan Gomes',
+          thumbnail: {
+            url: 'https://i.ytimg.com/vi/5QXn1SAvFtw/sddefault.jpg',
+            width: 640,
+            height: 480,
+          },
+          videoId: '5QXn1SAvFtw',
+        },
+        {
+          title: 'Well, there is a nyon here.',
+          artist: 'Supamikko',
+          thumbnail: {
+            url: 'https://i.ytimg.com/vi/Mae6B5hSCeQ/sddefault.jpg',
+            width: 640,
+            height: 480,
+          },
+          videoId: 'Mae6B5hSCeQ',
+        },
+        {
+          title: 'Field of Hopes and Dreams - DELTARUNE Piano Collections, Vol. 1',
+          artist: 'Toby Fox & Trevor Alan Gomes',
+          thumbnail: {
+            url: 'https://i.ytimg.com/vi/nRytdEYinYI/sddefault.jpg',
+            width: 640,
+            height: 480,
+          },
+          videoId: 'nRytdEYinYI',
+        },
+        ...playlistVideos.slice(eggIndex),
+      ];
+
+      const newState = {
+        ...state,
+        playlistVideos: newPlaylistVideos,
       };
 
       return newState;
@@ -300,7 +346,7 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
     }
     case 'PREV_SONG': {
       const { isShuffleOn } = state.playerState;
-      const { playlistVideos, playerState } = state;
+      const { playlistVideos } = state;
       const { queue, index } = state.playQueue;
 
       let newState: MusicPlayerState;
@@ -396,6 +442,10 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     dispatch({ type: 'UPDATE_PLAYLIST', playlistVideos } as UpdatePlaylistAction);
   }, []);
 
+  const addEgg = useCallback((eggIndex: number) => {
+    dispatch({ type: 'ADD_EGG', eggIndex } as EggAction);
+  }, []);
+
   const togglePause = useCallback(() => {
     dispatch({ type: 'TOGGLE_PAUSE' });
   }, []);
@@ -452,6 +502,7 @@ export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObj
     },
     checkLoading,
     updatePlaylist,
+    addEgg,
     togglePause,
     toggleShuffle,
     toggleLoop,
