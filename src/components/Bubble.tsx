@@ -53,7 +53,7 @@ export default function Bubble({ top, left, z = 1, width }: props) {
           left: `calc(${left} + ${(offset.x * z) / 4}px)`,
           // top: `${top}`,
           // left: `${left}`,
-          zIndex: z,
+          // zIndex: z,
           width: width || 'auto',
           // ['--float-length']: `-${z / 3}rem`,
           testing: '3px',
