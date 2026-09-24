@@ -85,7 +85,6 @@ export default function MusicPlayer({ className }: props) {
   const [eggObtained, setEggObtained] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState(''); // the query to search by
-  const [showSearchbar, setShowSearchbar] = useState(false);
 
   const titleBoxRef = useRef<HTMLDivElement>(null); // this and the ref below are used to determine if the song title should scroll based on width
   const titleTextRef = useRef<HTMLSpanElement>(null);
@@ -94,7 +93,6 @@ export default function MusicPlayer({ className }: props) {
 
   useClickOutside(playlistRef, () => {
     setShowPlaylist(false);
-    setShowSearchbar(false);
     setSearchQuery('');
   });
 
@@ -104,8 +102,7 @@ export default function MusicPlayer({ className }: props) {
     } else setSongDirQueue((prev) => [...prev, dir]);
   }
 
-  // TODO: easter eggs (one):
-  // animations for each song holy moly skull
+  // TODO: animations for each song holy moly skull
 
   const {
     playerState: {
@@ -144,9 +141,6 @@ export default function MusicPlayer({ className }: props) {
         if (typeof val === 'number' && playlistVideos.length > 0) {
           if (!eggObtained) {
             addEgg(val);
-            setTimeout(() => {
-              localforage.setItem('ccbirthday-videos', playlistVideos);
-            }, 100); // small timeout to ensure state updates
             setEggObtained(true);
             localEggObtained = true; // in case state does not update in time
           }
@@ -156,7 +150,6 @@ export default function MusicPlayer({ className }: props) {
           const currInd = playlistVideos.findIndex((pv) => pv.videoId === currSong.videoId);
           addEgg(currInd);
           localforage.setItem('ccbirthday-eggindex', currInd);
-          localforage.setItem('ccbirthday-videos', playlistVideos);
           setEggObtained(true);
           // TODO: add little glowy "NEW" markers on the songs in the playlist
         }
@@ -280,7 +273,7 @@ export default function MusicPlayer({ className }: props) {
       }
 
       localforage.setItem('ccbirthday-lastAPICall', new Date());
-      localforage.setItem('ccbirthday-videos', playlistVideos);
+      if (playlistInfo) localforage.setItem('ccbirthday-videos', playlistVideos);
 
       return playlistVideos;
     }
@@ -331,6 +324,7 @@ export default function MusicPlayer({ className }: props) {
             });
           }
 
+          setEggObtained(false);
           setLoading(false);
 
           await delay(5); // repeat this check every 5 mins
@@ -374,7 +368,7 @@ export default function MusicPlayer({ className }: props) {
 
   return (
     <div className={`bubble flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
-      {playlistVideos.length === 0 || currSong.duration < 0 ? (
+      {playlistVideos.length === 0 ? (
         <>
           <div className={playerStyles}>
             <div className="w-full h-full animate-pulse bg-medium/20"></div>
@@ -496,25 +490,18 @@ export default function MusicPlayer({ className }: props) {
                   style={{ borderRadius: '999px' }}
                   className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble bg-cyan-100/20 -bottom-16 left-0"
                 >
-                  <button
-                    className="transition-transform cursor-pointer hover:scale-125"
-                    onClick={() => setShowSearchbar(true)}
-                  >
-                    <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
-                  </button>
-                  {showSearchbar && (
-                    <motion.input
-                      layout
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      type="text"
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      value={searchQuery}
-                      className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden"
-                      placeholder="search for a song/artist!"
-                    />
-                  )}
+                  <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
+                  <motion.input
+                    layout
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    type="text"
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    value={searchQuery}
+                    className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden"
+                    placeholder="search for a song/artist!"
+                  />
                 </motion.div>
               </motion.div>
             )}
@@ -679,7 +666,7 @@ export default function MusicPlayer({ className }: props) {
           } else if (isPlaying) nextSong();
         }}
         videoId={currSong.videoId}
-        opts={{ playerVars: { autoplay } }} // TODO: need to fix the autoplay
+        opts={{ playerVars: { autoplay } }}
         className="absolute right-0 -bottom-6/5"
       />
     </div>
