@@ -172,6 +172,12 @@ body::before {
   box-shadow: inset 0px 5px 15px #ffffff80;
 }
 
+.window {
+  background-image:
+    linear-gradient(to bottom, #44d7c6b0 0%, #e2ffffb0 30%, #1e8a7fb0 40%),
+    linear-gradient(to right, #e2ffffb0 0%, #458881b0 30%, #458881b0 60%, #e2ffffb0 100%);
+}
+
 #player-time {
   -webkit-appearance: none;
   appearance: none;

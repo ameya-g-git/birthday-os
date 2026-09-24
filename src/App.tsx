@@ -1,3 +1,6 @@
+import { motion } from 'motion/react';
+import type { CSSProperties } from 'react';
+
 import logoBubble from '/assets/bubble_logo.svg';
 import starCurve from '/assets/star_curve.svg';
 import star from '/assets/star.svg';
@@ -6,11 +9,12 @@ import halftone from '/assets/halftone.png';
 import sun from '/assets/sun.png';
 import wave from '/assets/radial_wave.png';
 import rays from '/assets/radial_ray.png';
+
 import Bubble from './components/Bubble';
-import type { CSSProperties } from 'react';
 import Countdown from './components/Countdown';
-import { motion } from 'motion/react';
 import MusicPlayer from './components/MusicPlayer';
+
+import DesktopIcon from './components/DesktopIcon';
 
 export default function App() {
   const wavenumber = 20; // heh
@@ -116,7 +120,21 @@ export default function App() {
           <Countdown />
         </div>
         <MusicPlayer className="absolute h-72 top-16 left-16 w-2xl" />
+        <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start w-lg h-128 top-12 right-12">
+          <DesktopIcon
+            windowTopPercent={50}
+            windowLeftPercent={50}
+            windowWidth="30rem"
+            windowHeight="30rem"
+            icon={''}
+            name="test"
+            className=""
+          >
+            <div></div>
+          </DesktopIcon>
+        </div>
       </div>
+
       <footer className="absolute bottom-0 w-full h-20 z-9 bg-medium"></footer>
     </>
   );
