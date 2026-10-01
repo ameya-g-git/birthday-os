@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import type { CSSProperties } from 'react';
 
 import logoBubble from '/assets/bubble_logo.svg';
@@ -13,15 +13,14 @@ import rays from '/assets/radial_ray.png';
 import Bubble from './components/Bubble';
 import Countdown from './components/Countdown';
 import MusicPlayer from './components/MusicPlayer';
-
-import DesktopIcon from './components/DesktopIcon';
+import BirthdAI from './components/BirthdAI';
 
 export default function App() {
   const wavenumber = 20; // heh
 
   return (
     <>
-      <div className="relative w-screen h-screen overflow-hidden">
+      <div className="relative w-screen h-screen overflow-clip">
         <div id="bg-elements" aria-hidden>
           <div className="absolute w-full h-full mix-blend-plus-lighter">
             <img src={sun} className="absolute scale-125 opacity-50 -top-160 -right-110 blur-3xl" alt="" />
@@ -121,21 +120,12 @@ export default function App() {
         </div>
         <MusicPlayer className="absolute h-72 top-16 left-16 w-2xl" />
         <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start w-lg h-128 top-12 right-12">
-          <DesktopIcon
-            windowTopPercent={50}
-            windowLeftPercent={50}
-            windowWidth="30rem"
-            windowHeight="30rem"
-            icon={''}
-            name="test"
-            className=""
-          >
-            <div></div>
-          </DesktopIcon>
+          <BirthdAI />
         </div>
       </div>
-
-      <footer className="absolute bottom-0 w-full h-20 z-9 bg-medium"></footer>
+      <footer className="absolute bottom-0 flex flex-row w-full h-20 z-9 bg-medium">
+        <AnimatePresence>{/* for the desktop icons spawned */}</AnimatePresence>
+      </footer>
     </>
   );
 }

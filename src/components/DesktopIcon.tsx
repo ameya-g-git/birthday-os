@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import useMousePosition from '../hooks/useMousePosition';
+import { AnimatePresence, motion } from 'motion/react';
 
 interface props {
   windowTopPercent: number;
@@ -24,6 +25,7 @@ export default function DesktopIcon({
   children,
 }: props) {
   const [showWindow, setShowWindow] = useState(false);
+  const [hasExited, setHasExited] = useState(false);
   const [{ top, left }, setPosition] = useState({ top: windowTopPercent, left: windowLeftPercent });
   const [clicked, setClicked] = useState(false);
   const [isMovingWindow, setIsMovingWindow] = useState(false);
@@ -37,22 +39,22 @@ export default function DesktopIcon({
     return () => clearTimeout(doubleClickTimeout);
   }, [clicked]);
 
-  // when mouse is down on the main area, start tracking its offset from that initial point
-  // while its down, update the window position based on that offset
-  // when the mouse is up, stop tracking offset and keep the window where it is
-
-  // boolean to track if mouse is down: if it's true, set window postion to top + offset, if false, set to just top
-  // initMousePosition to track the initial point
-  // so we don't need a separate offset state? can just be calculated from curr - init
+  const menubarIconVariants = {
+    initial: { opacity: 0, translateY: '2rem' },
+    animate: { opacity: 1, translateY: 0 },
+    exit: { opacity: 0, translateY: '2rem' },
+  };
 
   return (
     <>
       <button
         onClick={() => {
-          if (clicked) setShowWindow(true);
-          else setClicked(true);
+          if (clicked) {
+            setShowWindow(true);
+            setHasExited(false);
+          } else setClicked(true);
         }}
-        className="flex flex-col items-center justify-center transition-colors w-36 h-36 rounded-xl hover:bg-light/50 bg-blend-hard-light"
+        className="flex flex-col items-center justify-center p-4 transition-colors w-36 h-36 rounded-xl hover:bg-light/50 bg-blend-hard-light"
       >
         <img src={icon} alt="" />
         <span className="text-2xl text-medium font-pixel">{name}</span>
@@ -63,13 +65,12 @@ export default function DesktopIcon({
             style={{
               top: isMovingWindow ? `${top + ((mouseY - initY) / window.innerHeight) * 100}%` : `${top}%`,
               left: isMovingWindow ? `${left + ((mouseX - initX) / window.innerWidth) * 100}%` : `${left}%`,
-              width: windowWidth,
-              height: windowHeight,
             }}
-            className="absolute z-10 flex flex-col gap-2 p-3 pt-0 shadow-2xl shadow-dark/50 grow-0 basis-0 rounded-2xl window"
+            className="absolute z-10 flex flex-col gap-2 p-3 pt-0 shadow-2xl text-dark shadow-dark/50 grow-0 basis-0 rounded-2xl window"
           >
             <div
-              onMouseDown={() => {
+              onMouseDown={(e) => {
+                e.preventDefault();
                 setIsMovingWindow(true);
                 setInitPos({ initX: mouseX, initY: mouseY });
               }}
@@ -97,9 +98,34 @@ export default function DesktopIcon({
                 </button>
               </div>
             </div>
-            <div className="relative bubble bg-cyan-100/60 rounded-xl grow">{children}</div>
+            <div
+              style={{ width: windowWidth, height: windowHeight }}
+              className="relative flex flex-col overflow-clip bubble bg-cyan-100/60 rounded-xl"
+            >
+              {children}
+            </div>
           </div>,
           document.body,
+        )}
+      {!hasExited &&
+        createPortal(
+          <AnimatePresence>
+            {showWindow && (
+              <motion.div
+                variants={menubarIconVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                onAnimationComplete={(d) => {
+                  if (d === 'exit') setHasExited(false);
+                }}
+                className="flex items-center justify-center w-auto h-full rounded-lg aspect-11/10 overflow-clip desktop-item"
+              >
+                <img src={icon} className="h-full active:translate-y-4" alt="" />
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.querySelector('footer>slot')!,
         )}
     </>
   );
