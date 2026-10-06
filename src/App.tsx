@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
-import type { CSSProperties } from 'react';
+import { type CSSProperties } from 'react';
 
 import logoBubble from '/assets/bubble_logo.svg';
 import starCurve from '/assets/star_curve.svg';
@@ -14,12 +14,16 @@ import Bubble from './components/Bubble';
 import Countdown from './components/Countdown';
 import MusicPlayer from './components/MusicPlayer';
 import BirthdAI from './components/BirthdAI';
+import useMousePosition from './hooks/useMousePosition';
+import { MousePosition } from './context/MousePosition';
 
 export default function App() {
+  // TODO: reorganize imports
   const wavenumber = 20; // heh
+  const position = useMousePosition();
 
   return (
-    <>
+    <MousePosition value={position}>
       <div className="relative w-screen h-screen overflow-clip">
         <div id="bg-elements" aria-hidden>
           <div className="absolute w-full h-full mix-blend-plus-lighter">
@@ -37,7 +41,7 @@ export default function App() {
           />
           <img src={halftone} className="absolute mix-blend-soft-light -bottom-48 -right-56 w-6xl" alt="" />
           <div id="bubbles" className="absolute w-full h-full">
-            <Bubble top="-40%" left="-10%" width="40%" z={4} />
+            <Bubble top="-50%" left="-10%" width="40%" z={4} />
             <Bubble top="30%" left="5%" width="20%" z={3} />
             <Bubble top="40%" left="20%" width="15%" z={1} />
             <Bubble top="85%" left="30%" width="10%" z={3} />
@@ -126,6 +130,6 @@ export default function App() {
       <footer className="absolute bottom-0 flex flex-row w-full h-20 z-9 bg-medium">
         <AnimatePresence>{/* for the desktop icons spawned */}</AnimatePresence>
       </footer>
-    </>
+    </MousePosition>
   );
 }
