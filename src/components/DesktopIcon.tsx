@@ -1,7 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import useMousePosition from '../hooks/useMousePosition';
 import { AnimatePresence, motion, type Variants } from 'motion/react';
+import { MousePosition } from '../context/MousePosition';
 
 interface props {
   windowTopPercent: number;
@@ -30,7 +30,7 @@ export default function DesktopIcon({
   const [clicked, setClicked] = useState(false);
   const [isMovingWindow, setIsMovingWindow] = useState(false);
 
-  const { x: mouseX, y: mouseY } = useMousePosition();
+  const { x: mouseX, y: mouseY } = useContext(MousePosition);
   const [{ initX, initY }, setInitPos] = useState({ initX: 0, initY: 0 });
 
   useEffect(() => {

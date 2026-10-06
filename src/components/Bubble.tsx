@@ -1,7 +1,8 @@
 import bubble from '/assets/bubble.svg';
-import useMousePosition, { type position } from '../hooks/useMousePosition';
-import { useState, useCallback, useEffect } from 'react';
+import { type position } from '../hooks/useMousePosition';
+import { useState, useCallback, useEffect, useContext } from 'react';
 import clsx from 'clsx';
+import { MousePosition } from '../context/MousePosition';
 
 interface props {
   top: string;
@@ -13,7 +14,7 @@ interface props {
 }
 
 export default function Bubble({ top, left, z = 1, width }: props) {
-  const mousePosition = useMousePosition();
+  const mousePosition = useContext(MousePosition);
   const [offset, setOffset] = useState<position>({
     x: 0,
     y: 0,

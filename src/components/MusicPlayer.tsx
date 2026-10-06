@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { AnimatePresence, motion, stagger, type Variants } from 'motion/react';
 import localforage from 'localforage';
 import clsx from 'clsx';
-import { AnimatePresence, motion, stagger, type Variants } from 'motion/react';
-import Button from './Button';
 import prev from '/assets/prev.svg';
 import next from '/assets/next.svg';
 import pause from '/assets/pause.svg';
@@ -13,67 +12,13 @@ import loading from '/assets/loading.svg';
 import search from '/assets/search.svg';
 
 import Youtube from 'react-youtube';
+import Button from './Button';
 import { useMusicPlayer } from '../hooks/useMusicPlayer';
 import { useClickOutside } from '../hooks/useClickOutside';
+import { type YTPlaylist, type PlaylistVideo, isPlaylistVideoList } from '../types/MusicPlayerTypes';
 
 interface props {
   className: string;
-}
-
-interface YTItem {
-  kind: string;
-  etag: string;
-}
-
-interface YTThumbnail {
-  [key: string]: {
-    url: string;
-    width: number;
-    height: number;
-  };
-}
-
-interface PlaylistItem extends YTItem {
-  kind: 'youtube#playlistItem';
-  id: string;
-  snippet: {
-    publishedAt: string;
-    channelId: string;
-    title: string;
-    description: string;
-    thumbnails: {
-      [P in 'default' | 'medium' | 'high' | 'standard' | 'maxres']: YTThumbnail[P];
-    };
-    channelTitle: string;
-    playlistId: string;
-    position: number;
-    resourceId: {
-      kind: string;
-      videoId: string;
-    };
-    videoOwnerChannelTitle: string;
-    videoOwnerChannelId: string;
-  };
-  contentDetails: {
-    videoId: string;
-    videoPublishedAt: string;
-  };
-}
-
-interface YTPlaylist extends YTItem {
-  kind: 'youtube#playlistItemListResponse';
-  items: PlaylistItem[];
-}
-
-interface PlaylistVideo {
-  title: string;
-  artist: string;
-  thumbnail: {
-    url: string;
-    width: number;
-    height: number;
-  };
-  videoId: string;
 }
 
 export default function MusicPlayer({ className }: props) {
@@ -103,6 +48,7 @@ export default function MusicPlayer({ className }: props) {
   }
 
   // TODO: animations for each song holy moly skull
+  // TODO: figure out why play button sometimes flashes?
 
   const {
     playerState: {
@@ -132,6 +78,11 @@ export default function MusicPlayer({ className }: props) {
     setRef,
   } = useMusicPlayer([], playerRef);
 
+  useEffect(() => {
+    localStorage.setItem('cc-currSong', JSON.stringify({ title: currSong.title, artist: currSong.artist }));
+  }, [currSong.artist, currSong.title]);
+
+  // * egg handling
   useEffect(() => {
     // localforage.removeItem('ccbirthday-eggindex');
     async function checkForEgg() {
@@ -190,8 +141,8 @@ export default function MusicPlayer({ className }: props) {
       clearInterval(durationInterval);
       clearInterval(checkLoadingInterval);
     };
+    // currSong.videoId is added here to refresh the ref width check for each different song
   }, [checkElapsedTime, checkLoading, currSong.videoId]);
-  // currSong.videoId is added here to refresh the ref width check for each different song
 
   useEffect(() => {
     // * promise-based implementation of setTimeout for use in async functions
@@ -200,34 +151,6 @@ export default function MusicPlayer({ className }: props) {
       return new Promise((resolve) => {
         window.setTimeout(() => resolve, mins * 60 * 1000);
       });
-    }
-
-    // * type-checking functions to make sure data from localforage is properly formatted
-    function isThumbnail(obj: unknown): obj is YTThumbnail {
-      return (
-        obj != null &&
-        typeof obj == 'object' &&
-        'url' in obj &&
-        'width' in obj &&
-        'height' in obj &&
-        typeof obj.url == 'string' &&
-        typeof obj.width == 'number' &&
-        typeof obj.height == 'number'
-      );
-    }
-
-    function isPlaylistVideoList(obj: unknown): obj is PlaylistVideo[] {
-      return (
-        Array.isArray(obj) &&
-        obj.length > 0 &&
-        obj.every(
-          (val) =>
-            typeof val.title == 'string' &&
-            typeof val.artist == 'string' &&
-            isThumbnail(val.thumbnail) &&
-            typeof val.videoId == 'string',
-        )
-      );
     }
 
     // * hit the youtube API and get the playlist video information Woaw
@@ -450,9 +373,19 @@ export default function MusicPlayer({ className }: props) {
                 >
                   {playlistVideos
                     .filter((pv) =>
-                      searchQuery
-                        .split(' ')
-                        .every((sq) => pv.title.toLowerCase().includes(sq) || pv.artist.toLowerCase().includes(sq)),
+                      searchQuery.split(' ').every(
+                        (sq) =>
+                          pv.title
+                            .toLowerCase()
+                            .normalize('NFD')
+                            .replace(/\p{Diacritic}/gu, '')
+                            .includes(sq.toLowerCase()) ||
+                          pv.artist
+                            .toLowerCase()
+                            .normalize('NFD')
+                            .replace(/\p{Diacritic}/gu, '')
+                            .includes(sq.toLowerCase()),
+                      ),
                     )
                     .map((pv) => (
                       <button
@@ -541,7 +474,7 @@ export default function MusicPlayer({ className }: props) {
                     }}
                     key={currSong.videoId}
                     initial={{ left: '0.25rem', right: 'auto' }}
-                    animate={shouldScroll ? { left: 'auto', right: '0.25rem' } : 'initial'}
+                    animate={shouldScroll ? { left: 'auto', right: '0.5rem' } : 'initial'}
                     transition={{
                       repeat: Infinity,
                       repeatType: 'reverse',
@@ -595,17 +528,19 @@ export default function MusicPlayer({ className }: props) {
                 // animate={isLoading ? { scale: 0.9 } : 'initial'}
                 className={`flex flex-row gap-1 h-16 *:h-full`}
               >
-                <Button
-                  disabled={isLoading}
-                  onClick={() => {
-                    setThumbnailDirection('left');
-                    enqueueSongDir('<');
-                    prevSong();
-                  }}
-                  className="rounded-l-3xl"
-                >
-                  <img src={prev} className="w-3/5" />
-                </Button>
+                {
+                  <Button
+                    disabled={isLoading}
+                    onClick={() => {
+                      setThumbnailDirection('left');
+                      enqueueSongDir('<');
+                      prevSong();
+                    }}
+                    className="rounded-l-3xl"
+                  >
+                    <img src={prev} className="w-3/5" />
+                  </Button>
+                }
                 <Button disabled={isLoading} onClick={togglePause}>
                   <AnimatePresence mode="wait">
                     <motion.img

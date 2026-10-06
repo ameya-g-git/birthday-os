@@ -61,7 +61,7 @@ export default function Button({ className, onClick, toggled, disabled = false, 
       ref={buttonRef}
       onFocus={() => {
         setPrevLabel(variantLabel);
-        setVariantLabel('active');
+        setVariantLabel('hover');
       }}
       onBlur={() => {
         const currPrev = prevLabel;

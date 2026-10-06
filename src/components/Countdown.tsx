@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import clsx from 'clsx';
 
@@ -29,12 +29,12 @@ export default function Countdown() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
       setClock(generateCountdownList());
     }, 1000);
 
     return () => clearInterval(interval);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const containerStyles = clsx(
     'relative flex flex-col items-center h-full text-2xl italic font-normal grow text-dark ',
@@ -46,11 +46,10 @@ export default function Countdown() {
     'bg-linear-to-b from-[#087d7b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text ',
   );
 
-  // TODO: add little bubbles popping off of these guys when they squeeze (more bubbles the higher the time increment is)
   return (
     <div className="relative flex flex-row items-center gap-2 text-dark text-[2.75rem] min-h-24 font-sans font-bold ">
       {clock.map((elem, i) => (
-        <>
+        <Fragment key={`countdown-${i}`}>
           <div className={containerStyles}>
             <motion.div
               initial={{ scaleX: 1.2, scaleY: 0.8 }}
@@ -72,7 +71,7 @@ export default function Countdown() {
             <span className="absolute top-13/12">{denoms[i]}</span>
           </div>
           {i < 3 && ':'}
-        </>
+        </Fragment>
       ))}
     </div>
   );
