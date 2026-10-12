@@ -27,6 +27,7 @@ interface ChatState {
   };
   user: {
     isTyping: boolean;
+    messageSent: boolean;
     currMsg: string;
   };
   siteInfo: SiteInfo;
@@ -50,24 +51,32 @@ interface AddInfoAction extends Action {
 
 function chatReducer(state: ChatState, action: Action) {
   const { song, mousePosition } = state.siteInfo;
+  const BIRTHDAY = new Date(2026, 10, 16, 0, 0, 0);
+  const currDate = new Date();
 
   const responseMap = {
     'hello,whats up,hey,hallo,hai,birthdai,birthday': [
       "Hi! I'm BirthdAI, a chatbot created by Ameya integrated into your bdayOS. I'm here to help with whatever questions you may have about the system!",
+      'Hey!',
+      'Meow.',
+      currDate < BIRTHDAY
+        ? `Your birthday's in ${Math.round((BIRTHDAY.getTime() - currDate.getTime()) / (1000 * 60 * 60 * 24))}, so exciting!`
+        : 'Happy birthday!',
     ],
-    'music,player,song': [
+    'music,player,song,songs,maneskin,toby fox,dove cameron': [
       "Music brings such joy to my mechanical heart! Electronic signals are the closest thing I have to a pulse, LOL! I hope you enjoy the songs I've curated for you : ]. \nBy the way, click on the song thumbnail in the top left to show the entire playlist. I hope you enjoy!",
       "This song's pretty good, isn't it?",
       `I love ${song.title ? song.title : 'this song'} by ${song.artist ? song.artist.split(' - Topic')[0] : "this artist! Haha! I'm so in tune with things"}!`,
       `I do like myself a bit of ${song.artist ? song.artist : 'music'} now and then!`,
       `Do you listen to ${song.title ? song.title : 'songs like this one'} often? It's one of my favourites! You strike me as the type of person to listen to ${song.title ? song.title : 'this song'}...`,
-      '"there is a song in between... a song in between... 🥚"',
+      '"there are songs in between... songs in between... 🥚"',
     ],
+    'testing,test': ['testing testing 123 yeah see if YOU like it huh punk.'],
     'squeak,rat,rats,mouse,mice,jerry,grerry,cheese': [
       'squeak squeak',
       'did some1 ask for. jerry.',
       "my password is `ILoveMyCh33se12!`. don't tell grerry he's already using my netflix",
-      "my border is made of cheese btw. bet you're jelly",
+      "my background is made of cheese btw. bet you're jelly",
       `your mouse is ${mousePosition.y} pixels from the top of the screen and ${mousePosition.x} pixels from the left . that's right. i know mice well. 🧀.`,
       "iufwehdjndwkfffioweiormekgnwogiEkfldsMdgkewovdiklfm e;rlg,e;g sorry that was grerry . i'll be more careful next time .",
       "do u ever thing about what it's like to be a rat ? you walk on your own two feet blind to the life that exists between your insulation and inside your crown moulding . you call us pests but make us your pets . arbitrary lines delineated between friend and foe and food . yes the advemt for cheese is silly. funny even . but it's emblematic of something deeper . a pursuit . not too dissimilar from your own . there's a reason we call money cheddar . and that's why we share a home . \n i asked ratGPT to generate that for me was it any good",
@@ -77,6 +86,7 @@ function chatReducer(state: ChatState, action: Action) {
       '4.0723426e93. Final answer.',
       '1. Final answer.',
       "Dude I dunno I can't even do math.",
+      'Uhhhhhhhhhhhhhhhhhhhhh ummmmmmmmmmmmmmmmmmmmmm... uhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh... next question',
     ],
   };
 
@@ -96,7 +106,7 @@ function chatReducer(state: ChatState, action: Action) {
       const newState: ChatState = {
         ...state,
         chatbot: { state: 'loading' },
-        user: { ...state.user, currMsg: '' },
+        user: { ...state.user, messageSent: true, currMsg: '' },
         msgChain: [...state.msgChain, { from: 'user', msg: currMsg }],
       };
 
@@ -106,16 +116,16 @@ function chatReducer(state: ChatState, action: Action) {
       const { msgChain } = state;
 
       const lastMsg = msgChain[msgChain.length - 1];
-      const splitMsg = lastMsg.msg.replace(/[.,#!$%^&*;:{}_`~()]/g, '').split(' '); // remove puncutation
+      const splitMsg = lastMsg.msg.replace(/[.,#!?$%^&*;:{}_`~()]/g, '').split(' '); // remove puncutation
 
       const defaultResponses: ChatMessage[] = [
-        { from: 'birthdai', msg: 'Haha..\r\n  yea.....' },
-        { from: 'birthdai', msg: "I don'\r\n t know how to respond to that." },
+        { from: 'birthdai', msg: 'Haha..  yea.....' },
+        { from: 'birthdai', msg: "I don't know how to respond to that." },
         {
           from: 'birthdai',
-          msg: 'Have y\r\n ou seen a mouse scurrying around here anywhere? Sorry, what did you say?',
+          msg: 'Have you seen a mouse scurrying around here anywhere? Sorry, what did you say?',
         },
-        { from: 'jerry', msg: 'hi this i\r\n s jery the cake thing left its computer open so i can type now' },
+        { from: 'jerry', msg: 'hi this is jery the cake thing left its computer open so i can type now' },
       ];
       let response = defaultResponses[Math.floor(Math.random() * defaultResponses.length)];
 
@@ -130,7 +140,11 @@ function chatReducer(state: ChatState, action: Action) {
         }
       }
 
-      const newState: ChatState = { ...state, msgChain: [...state.msgChain, response] };
+      const newState: ChatState = {
+        ...state,
+        user: { ...state.user, messageSent: false },
+        msgChain: [...state.msgChain, response],
+      };
 
       return newState;
     }
@@ -171,6 +185,7 @@ export function useChatbot() {
     },
     user: {
       isTyping: false,
+      messageSent: false,
       currMsg: '',
     },
     siteInfo: {

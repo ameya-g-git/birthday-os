@@ -11,6 +11,7 @@ import DesktopIcon from './DesktopIcon';
 import Button from './Button';
 import { useChatbot } from '../hooks/useChatbot';
 import { MousePosition } from '../context/MousePosition';
+import { useKeyPress } from '../hooks/useKeyPress';
 
 export default function BirthdAI() {
   const [showLLMDisclaimer, setShowLLMDisclaimer] = useState(false);
@@ -30,6 +31,11 @@ export default function BirthdAI() {
     addInfo,
     chatbotState: { msgChain, user, chatbot },
   } = useChatbot();
+
+  useKeyPress('Enter', (e) => {
+    if (!e.shiftKey) e.preventDefault();
+    if (chatbot.state === 'done' && !e.shiftKey) sendMessage();
+  });
 
   // updating info for use by the chatbot
   useEffect(() => {
@@ -109,6 +115,19 @@ export default function BirthdAI() {
     if (chatRef && chatRef.current) chatRef.current.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
   }, [msgChain, chatbot.state, typeIndex]);
 
+  function getFormattedMessageList(msgText: string) {
+    return msgText.split('\n').map((m) => {
+      if (m[0] === '(')
+        return (
+          <p>
+            <small>{m}</small>
+          </p>
+        );
+      else if (m[0] == '"') return <p className="italic">{m}</p>;
+      else return <p className="">{m}</p>;
+    });
+  }
+
   return (
     <DesktopIcon
       windowTopPercent={25}
@@ -175,41 +194,24 @@ export default function BirthdAI() {
             <div className="flex items-center justify-center w-16 h-16 shadow-xl window rounded-xl overflow-clip shrink-0">
               <img
                 src={{ birthdai: birthdai, jerry: jerry, user: ccIcon }[from]}
-                className={`rounded-xl w-full h-full object-contain ${from === 'jerry' ? 'p-1.5 pr-0 bg-linear-to-b from-40% to-70% to-orange-300 from-amber-200 inset-shadow-[0px_-2px_6px_lightyellow]/50' : 'bubble'}`}
+                className={`rounded-xl w-full h-full shrink-0 object-contain ${from === 'jerry' ? 'p-1.5 pr-0 bg-linear-to-b from-40% to-70% to-orange-300 from-amber-200 inset-shadow-[0px_-2px_6px_lightyellow]/50' : 'bubble'}`}
                 alt=""
               />
             </div>
-            <span className="flex flex-col gap-2 leading-tight whitespace-pre-wrap h-fit">
+            <span className="relative flex flex-col gap-2 leading-tight whitespace-pre-line h-fit wrap-anywhere">
               {/* TODO: please move the calculation of the msg.split list to a separate function */}
               {/* basically, it's just doing what the original typeIndex increment is doing, except splitting the msg by separate phrases */}
               {/* TODO: also   start to be careful with what you're committing. i will just send an ngrok link for her birthday, and keep the deployed version more impersonal */}
-              {msg.split('\n').map((m, mi) => {
-                return (
-                  <p>
-                    {i === msgChain.length - 1 && from !== 'user'
-                      ? {
-                          loading: '...',
-                          typing:
-                            typeIndex >
-                            msg
-                              .split('\n')
-                              .slice(0, mi)
-                              .reduce((prev, curr) => prev + curr.length, 0)
-                              ? m.slice(
-                                  0,
-                                  typeIndex -
-                                    msg
-                                      .split('\n')
-                                      .slice(0, mi)
-                                      .reduce((prev, curr) => prev + curr.length, 0),
-                                )
-                              : '',
-                          done: m,
-                        }[chatbot.state]
-                      : m}
-                  </p>
-                );
-              })}
+
+              {i === msgChain.length - 1 && from !== 'user'
+                ? {
+                    loading: '...',
+                    typing: getFormattedMessageList(msg.slice(0, typeIndex)),
+                    done: getFormattedMessageList(msg),
+                  }[chatbot.state]
+                : from === 'user'
+                  ? msg
+                  : getFormattedMessageList(msg)}
               {/* TODO: make text small if it's surrounded by parentheses or quotes? would work for my purposes */}
             </span>
           </motion.div>
@@ -220,26 +222,29 @@ export default function BirthdAI() {
           <textarea
             wrap="soft"
             value={user.currMsg}
-            onChange={(e) => updateMessage(e.target.value)}
+            onChange={(e) => {
+              updateMessage(e.target.value);
+            }}
             onScroll={(e) => {
               if (msgTextRef && msgTextRef.current) msgTextRef.current.scroll({ top: e.currentTarget.scrollTop });
             }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) e.preventDefault();
+            }}
             placeholder="type a message here!"
             className="leading-tight w-full h-full min-h-16 max-h-32 p-2 resize-y wrap-break-word bg-[#efffff] inset-shadow-[0px_2px_4px_var(--dark)]/25 rounded-xl"
-            // name=""
-            // id=""
             style={{ WebkitTextFillColor: 'transparent' }}
           ></textarea>
           <AnimatePresence>
-            {
+            {!user.messageSent && (
               <motion.span
                 ref={msgTextRef}
-                className="absolute top-0 left-0 w-full h-full p-2 overflow-x-hidden leading-tight pointer-events-none rounded-xl wrap-break-word"
+                className="absolute top-0 left-0 w-full h-full p-2 overflow-x-hidden leading-tight whitespace-pre-line pointer-events-none rounded-xl wrap-break-word"
                 exit={{ translateY: '-3rem', opacity: 0, filter: 'blur(8px)', transition: { duration: 0.4 } }}
               >
                 {user.currMsg}
               </motion.span>
-            }
+            )}
           </AnimatePresence>
         </div>
         <Button onClick={sendMessage} disabled={chatbot.state !== 'done'} className="w-20 h-full">
