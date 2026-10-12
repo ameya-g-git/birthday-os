@@ -432,7 +432,7 @@ export default function MusicPlayer({ className }: props) {
                     type="text"
                     onChange={(e) => setSearchQuery(e.target.value)}
                     value={searchQuery}
-                    className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden"
+                    className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden text-medium!"
                     placeholder="search for a song/artist!"
                   />
                 </motion.div>
