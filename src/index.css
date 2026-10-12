@@ -16,6 +16,16 @@
 
   --animate-float: float 5s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
   --animate-wobble: wobble 15s cubic-bezier(0.445, 0.05, 0.55, 0.95) infinite;
+  --animate-fade-in: fade-in 0.15s ease-out;
+
+  @keyframes fade-in {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
 
   @keyframes wobble {
     0%,
@@ -97,7 +107,7 @@
 }
 
 /* adapted from https://oudkee.neocities.org/tutorials/tutcrt */
-/* @keyframes flicker {
+@keyframes flicker {
   0% {
     opacity: calc(1 - 0.77861 * 0.2);
   }
@@ -122,7 +132,7 @@
   35% {
     opacity: calc(1 - 0.73604 * 0.2);
   }
-} */
+}
 
 @keyframes scanning {
   0% {
@@ -133,22 +143,22 @@
   }
 }
 
-/* ::-webkit-scrollbar-track {
-  display: none;
-} */
+html {
+  background: #fff;
+  mix-blend-mode: darken;
+  font-family: 'PP Neue Montreal';
+  overflow: hidden;
+}
 
-body {
-  display: fixed;
+#body {
   position: relative;
   margin: 0;
   width: 100vw;
   height: 100vh;
-  overflow: hidden;
   background: linear-gradient(var(--light), var(--medium));
-  font-family: 'PP Neue Montreal';
 }
 
-body::before {
+#body::before {
   content: '';
   display: block;
   position: fixed;
@@ -169,11 +179,19 @@ body::before {
     scanning linear 3s infinite;
 }
 
+input[type='text'],
+input[type='password'] {
+  border-radius: 999px;
+  background-color: #e2ffff20;
+  color: #e2ffffbb;
+  padding: 6px 12px;
+  font-size: 1.25rem;
+}
+
 .bubble {
   background-image: linear-gradient(to bottom, #e2ffffcc 20%, #e2ffff33 70%, #e2ffffcc 100%);
   box-shadow: inset 0px 5px 15px #ffffff80;
 }
-
 .desktop-item {
   position: relative;
 
@@ -181,13 +199,19 @@ body::before {
     filter: brightness(0.7);
   }
 
+  &:active > * {
+    transform: translateY(2px);
+  }
+
   &::before {
     content: '';
     position: absolute;
     width: 100%;
     height: 100%;
+    top: 0;
+    left: 0;
     z-index: -5;
-    background-image: linear-gradient(to bottom, #e2ffffcc 20%, #e2ffff33 70%, #e2ffffcc 100%);
+    background: linear-gradient(to bottom, #e2ffffcc 20%, #e2ffff44 70%, #e2ffffcc 100%);
     opacity: 0.5;
     transition: opacity 70ms ease-out;
   }
@@ -201,6 +225,13 @@ body::before {
   background-image:
     linear-gradient(to bottom, #44d7c6b0 0%, #e2ffffb0 30%, #1e8a7fb0 40%),
     linear-gradient(to right, #e2ffffb0 0%, #458881b0 30%, #458881b0 60%, #e2ffffb0 100%);
+}
+
+.vrule {
+  border-image-source: linear-gradient(to bottom, transparent 5%, #001f1f22 30%, #001f1f22 70%, transparent 95%);
+  border-width: 0 2px 0 0;
+  border-style: solid;
+  border-image-slice: 1;
 }
 
 #player-time {
@@ -226,7 +257,7 @@ body::before {
   }
 }
 
-/* body::after {
+#body::after {
   content: '';
   display: block;
   position: absolute;
@@ -238,7 +269,7 @@ body::before {
   opacity: 0.75;
   mix-blend-mode: soft-light;
   z-index: 10;
-} */
+}
 
 footer {
   box-shadow:
@@ -247,7 +278,7 @@ footer {
 }
 
 img {
-  pointer-events: none;
+  /* pointer-events: none; */
   user-select: none;
 }
 
@@ -258,6 +289,7 @@ img {
   background: -webkit-linear-gradient(-90deg, #0da3a1e0 40%, #055f5ee0 65%);
   -webkit-text-stroke: 1.25rem transparent;
   -webkit-background-clip: text;
+  background-clip: text;
 
   /* content: attr(data-text);
   width: 100px;
