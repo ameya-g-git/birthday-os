@@ -49,7 +49,7 @@ export default function Button({ className, onClick, toggled, disabled = false, 
 
   return (
     <motion.button
-      className={`${buttonStyles} ${className}`}
+      className={`${className} ${buttonStyles}`}
       title={title}
       key={title}
       disabled={disabled}
@@ -61,7 +61,7 @@ export default function Button({ className, onClick, toggled, disabled = false, 
       ref={buttonRef}
       onFocus={() => {
         setPrevLabel(variantLabel);
-        setVariantLabel('hover');
+        setVariantLabel('active');
       }}
       onBlur={() => {
         const currPrev = prevLabel;
