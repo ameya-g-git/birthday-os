@@ -1,29 +1,28 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 
-import logoBubble from '/assets/bubble_logo.svg';
-import starCurve from '/assets/star_curve.svg';
-import star from '/assets/star.svg';
-import bigStar from '/assets/big_star.png';
-import halftone from '/assets/halftone.png';
-import sun from '/assets/sun.png';
-import wave from '/assets/radial_wave.png';
-import rays from '/assets/radial_ray.png';
-import bdayOS from '/assets/bdayos.png';
-import ccIcon from '/assets/cc_icon.png';
+import logoBubble from '/assets/img/bg/bubble_logo.svg';
+import starCurve from '/assets/img/bg/star_curve.svg';
+import star from '/assets/img/bg/star.svg';
+import bigStar from '/assets/img/bg/big_star.png';
+import halftone from '/assets/img/bg/halftone.png';
+import sun from '/assets/img/bg/sun.png';
+import wave from '/assets/img/bg/radial_wave.png';
+import rays from '/assets/img/bg/radial_ray.png';
+import bdayOS from '/assets/img/bg/bdayos.png';
+import ccIcon from '/assets/img/chatbot/cc_icon.png';
 
+import useMousePosition from './hooks/useMousePosition';
+import { MousePosition } from './context/MousePosition';
 import Bubble from './components/Bubble';
 import Countdown from './components/Countdown';
 import MusicPlayer from './components/MusicPlayer';
 import BirthdAI from './components/BirthdAI';
-import useMousePosition from './hooks/useMousePosition';
-import { MousePosition } from './context/MousePosition';
 import OSMenu from './components/OSMenu';
-import { createPortal } from 'react-dom';
 import Button from './components/Button';
 
 export default function App() {
-  // TODO: reorganize imports
   const wavenumber = 20; // heh
   const position = useMousePosition();
 
@@ -44,7 +43,10 @@ export default function App() {
 
   return (
     <>
-      <div id="body" className={`transition-[scale] duration-750 ease-out ${isVFXSimple && 'after:invisible'}`}>
+      <div
+        id="body"
+        className={`transition-[scale] duration-750 ease-out ${isVFXSimple && 'after:invisible before:animate-[scanning_linear_3s_infinite]!'}`}
+      >
         <MousePosition value={position}>
           <div className="relative w-screen h-screen overflow-clip">
             {currUser === 'cc' ? (

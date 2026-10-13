@@ -1,8 +1,10 @@
 import { memo, useEffect, useState } from 'react';
-import bdayOS from '/assets/bdayos.png';
-import user from '/assets/cc_icon.png';
-import vfx from '/assets/vfx.png';
 import { AnimatePresence, motion } from 'motion/react';
+
+import bdayOS from '/assets/img/bg/bdayos.png';
+import vfx from '/assets/img/bg/vfx.png';
+import user from '/assets/img/chatbot/cc_icon.png';
+
 import Button from './Button';
 
 interface props {

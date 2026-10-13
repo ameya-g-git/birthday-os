@@ -1,7 +1,9 @@
-import bubble from '/assets/bubble.svg';
-import { type position } from '../hooks/useMousePosition';
 import { useState, useCallback, useEffect, useContext } from 'react';
 import clsx from 'clsx';
+
+import bubble from '/assets/img/bg/bubble.svg';
+
+import { type position } from '../hooks/useMousePosition';
 import { MousePosition } from '../context/MousePosition';
 
 interface props {

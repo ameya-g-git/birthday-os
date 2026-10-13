@@ -1,4 +1,5 @@
 import { useCallback, useReducer } from 'react';
+
 import type { position } from './useMousePosition';
 
 type ChatUser = 'user' | 'birthdai' | 'jerry';

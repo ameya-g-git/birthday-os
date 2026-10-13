@@ -1,6 +1,7 @@
+import { AnimatePresence, motion, type Variants } from 'motion/react';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { AnimatePresence, motion, type Variants } from 'motion/react';
+
 import { MousePosition } from '../context/MousePosition';
 
 interface props {
@@ -46,6 +47,8 @@ export default function DesktopIcon({
     animate: { opacity: 1, translateY: 0 },
     exit: (isWindowShowing: boolean) => ({ opacity: 0, translateY: isWindowShowing ? '3rem' : 0 }),
   };
+
+  // TODO: window on top when user clicks on a window? how can i do that consistently?
 
   return (
     <>

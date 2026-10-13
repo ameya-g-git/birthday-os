@@ -2,16 +2,17 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { AnimatePresence, motion, stagger, type Variants } from 'motion/react';
 import localforage from 'localforage';
 import clsx from 'clsx';
-import prev from '/assets/prev.svg';
-import next from '/assets/next.svg';
-import pause from '/assets/pause.svg';
-import play from '/assets/play.svg';
-import shuffle from '/assets/shuffle.svg';
-import loop from '/assets/loop.svg';
-import loading from '/assets/loading.svg';
-import search from '/assets/search.svg';
-
 import Youtube from 'react-youtube';
+
+import prev from '/assets/img/music-player/prev.svg';
+import next from '/assets/img/music-player/next.svg';
+import pause from '/assets/img/music-player/pause.svg';
+import play from '/assets/img/music-player/play.svg';
+import shuffle from '/assets/img/music-player/shuffle.svg';
+import loop from '/assets/img/music-player/loop.svg';
+import loading from '/assets/img/music-player/loading.svg';
+import search from '/assets/img/music-player/search.svg';
+
 import Button from './Button';
 import { useMusicPlayer } from '../hooks/useMusicPlayer';
 import { useClickOutside } from '../hooks/useClickOutside';

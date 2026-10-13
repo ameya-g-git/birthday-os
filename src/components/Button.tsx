@@ -1,6 +1,6 @@
-import clsx from 'clsx';
 import { motion, type Variants } from 'motion/react';
 import { useRef, useState, type ReactNode } from 'react';
+import clsx from 'clsx';
 
 interface ButtonProps {
   children: ReactNode;

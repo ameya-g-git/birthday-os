@@ -1,11 +1,11 @@
 import { AnimatePresence, motion, stagger } from 'motion/react';
 import { useContext, useEffect, useRef, useState } from 'react';
 
-import birthdai from '/assets/birthdai.png';
-import ccIcon from '/assets/cc_icon.png';
-import jerry from '/assets/jerry.png';
-import msgHeader from '/assets/messengerheader.png';
-import send from '/assets/send.svg';
+import birthdai from '/assets/img/chatbot/birthdai.png';
+import ccIcon from '/assets/img/chatbot/cc_icon.png';
+import jerry from '/assets/img/chatbot/jerry.png';
+import msgHeader from '/assets/img/chatbot/messengerheader.png';
+import send from '/assets/img/chatbot/send.svg';
 
 import DesktopIcon from './DesktopIcon';
 import Button from './Button';
