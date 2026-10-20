@@ -25,4 +25,4 @@ dist-ssr
 tailwind.config.js
 
 # Custom
-**/gallery/*
+**/assets/gallery/*
