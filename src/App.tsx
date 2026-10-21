@@ -1,6 +1,5 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useState, type CSSProperties } from 'react';
-import { createPortal } from 'react-dom';
 
 import logoBubble from '/assets/img/bg/bubble_logo.svg';
 import starCurve from '/assets/img/bg/star_curve.svg';
@@ -11,7 +10,7 @@ import sun from '/assets/img/bg/sun.png';
 import wave from '/assets/img/bg/radial_wave.png';
 import rays from '/assets/img/bg/radial_ray.png';
 import bdayOS from '/assets/img/bg/bdayos.png';
-import ccIcon from '/assets/img/chatbot/cc_icon.png';
+import jerry from '/assets/img/chatbot/jerry.png';
 
 import useMousePosition from './hooks/useMousePosition';
 import { MousePosition } from './context/MousePosition';
@@ -20,32 +19,63 @@ import Countdown from './components/Countdown';
 import MusicPlayer from './components/MusicPlayer';
 import BirthdAI from './components/BirthdAI';
 import OSMenu from './components/OSMenu';
-import Button from './components/Button';
+import Gallery from './components/Gallery';
+import LoginScreen from './components/LoginScreen';
 
 export default function App() {
   const wavenumber = 20; // heh
   const position = useMousePosition();
 
   const [showOSMenu, setShowOSMenu] = useState(false);
+  const [currUser, setCurrUser] = useState<'cc' | 'jerry'>('cc');
   const [showSignIn, setShowSignIn] = useState(false);
   const [isVFXSimple, setIsVFXSimple] = useState(true);
-  const [fieldEdited, setFieldEdited] = useState(false);
 
-  const [showHint, setShowHint] = useState(false);
-  const [currUser, setCurrUser] = useState<'cc' | 'jerry'>('cc');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const rayElements = Array(wavenumber)
+    .fill(':)')
+    .map((_, i) => (
+      <div
+        className="absolute right-96 rotate-(--rotate-ray) animate-[spin_120s_linear_reverse_infinite]"
+        style={
+          {
+            '--rotate-ray': `${(360 / wavenumber) * i}deg`,
+          } as CSSProperties
+        }
+      >
+        <img src={rays} className="opacity-50 scale-115 translate-y-325 " alt="" />
+      </div>
+    ));
 
-  if (!fieldEdited && !showHint) {
-    setUsername(currUser);
-    setFieldEdited(true);
-  }
+  const waveElements = Array(wavenumber)
+    .fill(':)')
+    .map((_, i) => (
+      <div
+        className={`absolute top-50 right-200 animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)`}
+        style={
+          {
+            '--rotate-wave': `${(360 / wavenumber) * i}deg`,
+          } as CSSProperties
+        }
+      >
+        <img
+          src={wave}
+          className="scale-250 animate-float opacity-15"
+          style={
+            {
+              animationDelay: `-${i * 4}s`,
+              '--float-offset': '35rem',
+            } as CSSProperties
+          }
+          alt=""
+        />
+      </div>
+    ));
 
   return (
     <>
       <div
         id="body"
-        className={`transition-[scale] duration-750 ease-out ${isVFXSimple && 'after:invisible before:animate-[scanning_linear_3s_infinite]!'}`}
+        className={`${currUser === 'jerry' && 'bg-linear-180! from-yellow-200! to-orange-400!'} ${isVFXSimple && 'after:invisible before:animate-[scanning_linear_3s_infinite]!'}`}
       >
         <MousePosition value={position}>
           <div className="relative w-screen h-screen overflow-clip">
@@ -79,44 +109,8 @@ export default function App() {
                     <Bubble top="75%" left="-10%" width="30%" z={3} />
                   </div>
                   <div className="absolute w-full h-full -top-150 -right-120">
-                    {Array(wavenumber)
-                      .fill(':)')
-                      .map((_, i) => {
-                        return (
-                          <div key={'sun' + i}>
-                            <div
-                              className={`absolute top-50 right-200 animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)`}
-                              style={
-                                {
-                                  '--rotate-wave': `${(360 / wavenumber) * i}deg`,
-                                } as CSSProperties
-                              }
-                            >
-                              <img
-                                src={wave}
-                                className="scale-250 animate-float opacity-15"
-                                style={
-                                  {
-                                    animationDelay: `-${i * 4}s`,
-                                    '--float-offset': '35rem',
-                                  } as CSSProperties
-                                }
-                                alt=""
-                              />
-                            </div>
-                            <div
-                              className="absolute right-96 rotate-(--rotate-ray) animate-[spin_120s_linear_reverse_infinite]"
-                              style={
-                                {
-                                  '--rotate-ray': `${(360 / wavenumber) * i}deg`,
-                                } as CSSProperties
-                              }
-                            >
-                              <img src={rays} className="opacity-50 scale-115 translate-y-325 " alt="" />
-                            </div>
-                          </div>
-                        );
-                      })}
+                    <div className="absolute w-full h-full scale-125 top-16 right-40">{rayElements}</div>
+                    {waveElements}
                   </div>
                 </div>
                 <div
@@ -159,20 +153,38 @@ export default function App() {
               </>
             ) : (
               // TODO: create jerry's desktop (insanely low effort and animation spam)
-              <></>
+              <div className="flex items-center justify-center w-full h-full">
+                <div className="absolute rounded-full bg-radial from-yellow-200 to-orange-500 blur-2xl animate-[ping_5s_linear_alternate_infinite] w-lg aspect-square" />
+                <img src={jerry} className="w-30% h-30% animate-[spin_60s_linear_infinite]" alt="" />
+                <div className="absolute w-full h-full scale-33 -left-54 top-12">{rayElements}</div>
+                <div className="absolute w-full h-full ">{waveElements}</div>
+                <div className="absolute flex justify-center font-extrabold text-nowrap opacity-0 top-2/3 text-9xl animate-[fade-in_60s_linear_10s]">
+                  <span className="absolute [-webkit-text-stroke:12px_brown] drop-shadow-lg drop-shadow-amber-900">
+                    i like cheese
+                  </span>
+                  <span className="absolute text-white">i like cheese</span>
+                </div>
+              </div>
             )}
           </div>
         </MousePosition>
-        <footer className="absolute bottom-0 flex flex-row w-full h-20 p-2 px-4 z-9 bg-medium">
+        <footer
+          className={`absolute bottom-0 flex flex-row w-full h-20 gap-2 p-2 px-4 z-9 ${currUser == 'cc' ? 'bg-medium' : 'bg-amber-700'}`}
+        >
           <button
             onClick={() => setShowOSMenu((prev) => !prev)}
             className="flex items-center justify-center h-full p-2 mr-12 rounded-full aspect-square overflow-clip desktop-item"
           >
-            <img src={bdayOS} className="" alt="OS Icon for " />
+            <img
+              src={bdayOS}
+              className={`${currUser === 'jerry' && 'hue-rotate-220 saturate-200'}`}
+              alt="OS Icon for "
+            />
           </button>
           <AnimatePresence>
             {showOSMenu && (
               <OSMenu
+                currUser={currUser}
                 isVFXSimple={isVFXSimple}
                 toggleVFX={() => setIsVFXSimple((prev) => !prev)}
                 toggleSignIn={() => setShowSignIn((prev) => !prev)}
@@ -181,86 +193,12 @@ export default function App() {
           </AnimatePresence>
         </footer>
       </div>
-      {/* 
-      MARK: login
-      */}
-      {createPortal(
-        <AnimatePresence>
-          {showSignIn && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed top-0 left-0 flex flex-col items-center justify-center w-full h-full gap-8 bg-dark/50 z-99 backdrop-blur-lg"
-            >
-              <img src={currUser === 'cc' ? ccIcon : bdayOS} className="w-40 p-2 rounded-full bubble" alt="" />
-              <div className="flex flex-col items-center gap-4">
-                <div className="relative flex items-center gap-0">
-                  <input
-                    type="text"
-                    name=""
-                    placeholder="username"
-                    value={username}
-                    onChange={(e) => {
-                      setUsername(e.target.value);
-                      // setShowHint(false);
-                    }}
-                    id=""
-                  />
-                  {showHint && username.length === 0 && (
-                    <div className="absolute flex items-center justify-center text-2xl font-bold border-2 rounded-full h-3/4 aspect-square right-2 border-light/25 text-light/25">
-                      !
-                    </div>
-                  )}
-                </div>
-                <div className="relative flex items-center">
-                  <input
-                    type="password"
-                    name=""
-                    placeholder="password"
-                    value={password}
-                    onChange={(e) => {
-                      setPassword(e.target.value);
-                      // setShowHint(false);
-                    }}
-                    id=""
-                  />
-                  {showHint && password.length === 0 && (
-                    <div className="absolute flex items-center justify-center text-2xl font-bold border-2 rounded-full h-3/4 aspect-square right-2 border-light/25 text-light/25">
-                      !
-                    </div>
-                  )}
-                </div>
-              </div>
-              <Button
-                onClick={() => {
-                  if (username === 'cc' && password.length > 0) {
-                    setCurrUser('cc');
-                    setShowSignIn(false);
-                    setUsername('');
-                    setPassword('');
-                    setShowHint(false);
-                  } else if (username === 'jerry' && password === 'ILoveMyCh33se12!') {
-                    setCurrUser('jerry');
-                    setShowSignIn(false);
-                    setUsername('');
-                    setPassword('');
-                    setShowHint(false);
-                  } else {
-                    setShowHint(true);
-                  }
-                  setFieldEdited(false);
-                }}
-                className="p-2 px-4 rounded-t-full rounded-b-full"
-              >
-                <span className="text-2xl font-clock text-medium">log in</span>
-              </Button>
-              {showHint && <span className="text-lg text-light/40">hint: username = 'cc', any password is fine</span>}
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body,
-      )}
+      <LoginScreen
+        showSignIn={showSignIn}
+        setShowSignIn={setShowSignIn}
+        currUser={currUser}
+        setCurrUser={setCurrUser}
+      />
     </>
   );
 }
