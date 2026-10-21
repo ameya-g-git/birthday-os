@@ -146,10 +146,15 @@ export default function App() {
                   </div>
                   <Countdown />
                 </div>
-                <MusicPlayer className="absolute h-72 top-9 left-9 w-2xl" />
-                <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start w-lg h-128 top-12 right-12">
-                  <BirthdAI />
+                <div id="sticker-imgs" className="absolute w-full h-full">
+                  {/* <motion.div layout layoutId="img-sticker" className="w-60 h-60"></motion.div> */}
                 </div>
+                <MusicPlayer className="absolute h-72 top-9 left-9 w-2xl" />
+                <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start gap-8 w-lg h-128 top-12 right-12">
+                  <BirthdAI />
+                  <Gallery />
+                </div>
+                <div id="sticker-drag"></div>
               </>
             ) : (
               // TODO: create jerry's desktop (insanely low effort and animation spam)

@@ -277,18 +277,101 @@ input[type='password'] {
   }
 }
 
-#body::after {
-  content: '';
-  display: block;
-  position: absolute;
-  pointer-events: none;
-  top: 0;
-  width: 100%;
-  height: 100%;
-  background-image: url('/assets/screenpixel.png');
-  opacity: 0.75;
-  mix-blend-mode: soft-light;
-  z-index: 10;
+.img-thumbnail {
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 80%;
+    height: 2rem;
+    bottom: 0;
+    left: 50%;
+    translate: -50%;
+    transform: translateY(-0.5rem);
+    background: radial-gradient(farthest-side at center, var(--dark), transparent);
+    opacity: 0;
+    transition: all 200ms ease-out;
+  }
+
+  &:hover::before,
+  &:focus::before {
+    opacity: 0.75;
+    transform: translateY(0.5rem);
+  }
+
+  &:active::before {
+    transition-duration: 100ms;
+    transform: translateY(0);
+  }
+
+  & > div {
+    position: relative;
+    transform: translateY(0) rotate(0) scale(1);
+    transition-property: transform, filter;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+    background-image: var(--img-src);
+    background-position: center;
+    background-size: contain;
+    background-repeat: no-repeat;
+    filter: drop-shadow(0px 4px 4px color-mix(in oklab, var(--dark) 50%, transparent));
+    /* TODO: add transparent background texture */
+  }
+
+  &:hover > div,
+  &:focus > div {
+    transform: translateY(-1rem) rotate(var(--img-rotate)) scale(1.1);
+    filter: drop-shadow(0px 4px 4px color-mix(in oklab, var(--dark) 25%, transparent));
+  }
+
+  &:active > div {
+    transition-duration: 100ms;
+    transform: translateY(-0.5rem) rotate(var(--img-rotate)) scale(1);
+  }
+
+  & img {
+    box-sizing: content-box;
+    border: 4px solid white;
+    transition: mask;
+    mask-image:
+      linear-gradient(to bottom, white 4px, transparent 4px calc(100% - 4px), white calc(100% - 4px)),
+      linear-gradient(to right, white 4px, transparent 4px calc(100% - 4px), white calc(100% - 4px)),
+      linear-gradient(to bottom right, transparent 30%, white 55%, transparent 75%, white 80%), linear-gradient(black);
+    mask-mode: luminance;
+    mask-size:
+      contain,
+      contain,
+      105% 105%,
+      contain;
+    mask-position:
+      0 0,
+      0 0,
+      4rem 4rem,
+      0 0;
+    mask-repeat: no-repeat;
+    filter: brightness(1.5);
+    transition-property: mask-position, scale;
+    transition-duration: 300ms;
+    transition-timing-function: ease-out;
+  }
+
+  &:hover img,
+  &:focus img {
+    mask-position:
+      0 0,
+      0 0,
+      -0.5rem -0.5rem,
+      0 0;
+  }
+
+  &:active img {
+    mask-position:
+      0 0,
+      0 0,
+      0.5rem 0.5rem,
+      0 0;
+  }
 }
 
 footer {
