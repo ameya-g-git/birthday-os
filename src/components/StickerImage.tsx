@@ -133,7 +133,7 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
               onMouseUp={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (!isDragDistanceSmall()) setCanStick('sticker');
+                if (!isDragDistanceSmall()) setCanStick(false);
                 setIsDragging(false);
               }}
               style={{
