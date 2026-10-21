@@ -291,7 +291,7 @@ export default function MusicPlayer({ className }: props) {
   };
 
   return (
-    <div className={`bubble flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
+    <div className={`bubble backdrop-blur-xl flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
       {playlistVideos.length === 0 ? (
         <>
           <div className={playerStyles}>
@@ -366,11 +366,11 @@ export default function MusicPlayer({ className }: props) {
                 initial="initial"
                 animate="animate"
                 exit="exit"
-                className="absolute p-4 bg-teal-100/50 -bottom-7/5 rounded-4xl w-96 h-104 bubble"
+                className="absolute p-4 bg-teal-100/50 -bottom-7/5 rounded-4xl backdrop-blur-xl w-96 h-104 bubble"
               >
                 <motion.div
                   variants={playlistElemVariants}
-                  className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip scrollbar-thin scrollbar-track-dark/2 scrollbar-thumb-medium/50 rounded-3xl mask-y-from-95% mask-y-to-100%"
+                  className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip rounded-3xl mask-y-from-95% mask-y-to-100%"
                 >
                   {playlistVideos
                     .filter((pv) =>
@@ -422,7 +422,7 @@ export default function MusicPlayer({ className }: props) {
                   layout
                   variants={playlistElemVariants}
                   style={{ borderRadius: '999px' }}
-                  className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble bg-cyan-100/20 -bottom-16 left-0"
+                  className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble  bg-cyan-100/20 -bottom-16 left-0"
                 >
                   <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
                   <motion.input
