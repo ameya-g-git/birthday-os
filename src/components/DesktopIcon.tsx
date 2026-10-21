@@ -65,6 +65,9 @@ export default function DesktopIcon({
         <img src={icon} alt="" />
         <span className="text-2xl text-medium font-pixel">{name}</span>
       </button>
+      {/* 
+      MARK: window
+      */}
       {!hasExited &&
         createPortal(
           <AnimatePresence custom={showWindow}>
@@ -124,6 +127,9 @@ export default function DesktopIcon({
           </AnimatePresence>,
           document.body,
         )}
+      {/* 
+      MARK: footer icon
+      */}
       {!hasExited &&
         createPortal(
           <AnimatePresence>
@@ -138,7 +144,7 @@ export default function DesktopIcon({
                 }}
                 className="flex items-center justify-center w-auto h-full rounded-lg aspect-11/10 overflow-clip desktop-item"
               >
-                <img src={icon} className="h-full active:translate-y-4" alt="" />
+                <img src={icon} className="h-full" alt="" />
               </motion.button>
             )}
           </AnimatePresence>,
