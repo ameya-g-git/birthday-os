@@ -10,10 +10,11 @@ import Button from './Button';
 interface props {
   toggleSignIn: () => void;
   toggleVFX: () => void;
+  currUser: 'cc' | 'jerry';
   isVFXSimple: boolean;
 }
 
-const OSMenu = memo(({ toggleSignIn, toggleVFX, isVFXSimple }: props) => {
+const OSMenu = memo(({ toggleSignIn, toggleVFX, currUser, isVFXSimple }: props) => {
   const [hoverIndex, setHoverIndex] = useState(-1);
   const [hoverEnded, setHoverEnded] = useState(true);
 
@@ -44,11 +45,17 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, isVFXSimple }: props) => {
       initial={{ opacity: 0, bottom: 0 }}
       animate={{ opacity: 1, bottom: '6rem' }}
       exit={{ opacity: 0, bottom: 0 }}
-      className="absolute flex flex-col w-108 bubble bg-cyan-100/25 rounded-4xl border-inherit"
+      className={`absolute flex flex-col w-108 rounded-4xl border-inherit bubble ${currUser === 'cc' ? 'bg-cyan-100/25' : 'bg-amber-200/25 hue-rotate-270 *:-hue-rotate-270 [&_img]:hue-rotate-225 [&_img]:saturate-200'}`}
     >
-      <div className="flex flex-row items-center w-full gap-4 px-4 py-2 h-18 bg-medium rounded-t-4xl">
+      <div
+        className={`flex flex-row items-center w-full gap-4 px-4 py-2 h-18 rounded-t-4xl ${currUser === 'cc' ? 'bg-medium' : 'bg-amber-900'}`}
+      >
         <img src={bdayOS} className="h-full" alt="" />
-        <h2 className="w-full text-3xl font-bold font-clock text-light/90">bdayOS</h2>
+        <h2
+          className={`w-full text-3xl font-bold font-clock ${currUser === 'cc' ? 'text-light/90' : 'text-orange-200'}`}
+        >
+          bdayOS
+        </h2>
       </div>
       <div className="flex flex-row h-full gap-4 p-8">
         <motion.div
@@ -62,7 +69,10 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, isVFXSimple }: props) => {
           title="change user"
         >
           <AnimatePresence>{hoverIndex === 0 && buttonLabelElement('change user')}</AnimatePresence>
-          <Button onClick={toggleSignIn} className="rounded-full!">
+          <Button
+            onClick={toggleSignIn}
+            className={`rounded-full! ${currUser === 'jerry' && 'hue-rotate-220! *:hue-rotate-0! saturate-200'}`}
+          >
             <img src={user} className="scale-90" alt="" />
           </Button>
         </motion.div>
@@ -78,7 +88,11 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, isVFXSimple }: props) => {
           title="change user"
         >
           <AnimatePresence>{hoverIndex === 1 && buttonLabelElement('simple VFX', isVFXSimple)}</AnimatePresence>
-          <Button toggled={isVFXSimple} onClick={toggleVFX} className="rounded-full!">
+          <Button
+            toggled={isVFXSimple}
+            onClick={toggleVFX}
+            className={`rounded-full! ${currUser === 'jerry' && 'hue-rotate-220! *:hue-rotate-0! saturate-200'}`}
+          >
             <img src={vfx} className="scale-90" alt="" />
           </Button>
         </motion.div>
@@ -95,7 +109,10 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, isVFXSimple }: props) => {
         >
           <AnimatePresence>{hoverIndex === 2 && buttonLabelElement('power')}</AnimatePresence>
 
-          <Button onClick={toggleSignIn} className="rounded-full!">
+          <Button
+            onClick={toggleSignIn}
+            className={`rounded-full! ${currUser === 'jerry' && 'hue-rotate-220! *:hue-rotate-0! saturate-200'}`}
+          >
             <img src={user} className="scale-90" alt="" />
           </Button>
         </motion.div>
