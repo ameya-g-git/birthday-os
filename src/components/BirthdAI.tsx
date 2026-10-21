@@ -130,8 +130,8 @@ export default function BirthdAI() {
 
   return (
     <DesktopIcon
-      windowTopPercent={25}
-      windowLeftPercent={50}
+      windowTopPercent={30}
+      windowLeftPercent={75}
       windowWidth="25rem"
       windowHeight="40rem"
       icon={birthdai}
@@ -172,7 +172,7 @@ export default function BirthdAI() {
         initial="initial"
         animate="animate"
         ref={chatRef}
-        className="relative z-0 flex flex-col w-full overflow-y-scroll scrollbar-track-light/25 scrollbar-thumb-medium/75 scrollbar-thin grow"
+        className="relative z-0 flex flex-col w-full overflow-y-scroll grow"
       >
         {msgChain.map(({ from, msg }, i) => (
           <motion.div
@@ -185,7 +185,7 @@ export default function BirthdAI() {
             className={`min-h-32 shrink-0 flex flex-row gap-4 p-6 bg-linear-0
               ${
                 {
-                  birthdai: '$to-[#c2fcf5] from-[#ace6e0]',
+                  birthdai: 'to-[#c2fcf5] from-[#ace6e0]',
                   user: 'to-cyan-100 from-[#c0e1de]',
                   jerry: 'from-amber-200 to-yellow-100 text-amber-950',
                 }[from]
