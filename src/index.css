@@ -143,6 +143,12 @@
   }
 }
 
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--color-medium) 75%, transparent)
+    color-mix(in oklab, var(--color-light) 25%, transparent);
+}
+
 html {
   background: #fff;
   mix-blend-mode: darken;
@@ -177,6 +183,20 @@ html {
   animation:
     flicker 0.15s infinite,
     scanning linear 3s infinite;
+}
+
+#body::after {
+  content: '';
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url('/assets/img/bg/screenpixel.png');
+  opacity: 0.5;
+  mix-blend-mode: soft-light;
+  z-index: 10;
 }
 
 input[type='text'],
