@@ -11,6 +11,8 @@ interface props {
   windowHeight: string;
   icon: string;
   name: string;
+  className?: string;
+  moveToTop?: () => void;
   children: ReactNode;
 }
 
@@ -21,6 +23,8 @@ export default function DesktopIcon({
   windowHeight,
   icon,
   name,
+  className,
+  moveToTop,
   children,
 }: props) {
   const [showWindow, setShowWindow] = useState(false);
@@ -60,7 +64,7 @@ export default function DesktopIcon({
             setHasExited(false);
           } else setClicked(true);
         }}
-        className="flex flex-col items-center justify-center p-4 transition-colors w-36 h-36 rounded-xl hover:bg-light/50 bg-blend-hard-light"
+        className="flex flex-col items-center justify-center p-4 transition-colors w-36 h-36 rounded-xl hover:bg-light bg-blend-hard-light"
       >
         <img src={icon} alt="" />
         <span className="text-2xl text-medium font-pixel">{name}</span>
@@ -77,11 +81,12 @@ export default function DesktopIcon({
                 initial="initial"
                 animate="animate"
                 exit="exit"
+                onMouseDown={moveToTop}
                 style={{
                   top: isMovingWindow ? `${top + ((mouseY - initY) / window.innerHeight) * 100}%` : `${top}%`,
                   left: isMovingWindow ? `${left + ((mouseX - initX) / window.innerWidth) * 100}%` : `${left}%`,
                 }}
-                className="absolute z-10 flex flex-col gap-2 p-3 pt-0 shadow-2xl text-dark shadow-dark/50 grow-0 basis-0 rounded-2xl window"
+                className={`${className} absolute z-10 flex flex-col gap-2 p-3 pt-0 shadow-2xl text-dark shadow-dark/50 grow-0 basis-0 rounded-2xl window`}
               >
                 <div
                   onMouseDown={(e) => {

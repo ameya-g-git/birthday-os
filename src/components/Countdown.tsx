@@ -40,10 +40,12 @@ export default function Countdown() {
     'relative flex flex-col items-center h-full text-2xl italic font-normal grow text-dark ',
   );
 
-  const timerStyles = clsx('bubble w-28 h-full flex items-center justify-center rounded-3xl transition-transform ');
+  const timerStyles = clsx(
+    'bubble w-28 h-full flex items-center justify-center rounded-3xl backdrop-blur-md bg-cyan-100/25 transition-transform ',
+  );
 
   const textStyles = clsx(
-    'bg-linear-to-b from-[#087d7b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text ',
+    'bg-linear-to-b from-[#087d7b] to-dark pr-2.5 font-clock not-italic text-[2.75rem] text-transparent bg-clip-text',
   );
 
   return (
@@ -68,7 +70,7 @@ export default function Countdown() {
             >
               <div className={textStyles}>{elem}</div>
             </motion.div>
-            <span className="absolute top-13/12">{denoms[i]}</span>
+            <span className="absolute top-13/12 drop-shadow-[0px_0px_4px_var(--light)]">{denoms[i]}</span>
           </div>
           {i < 3 && ':'}
         </Fragment>

@@ -291,320 +291,322 @@ export default function MusicPlayer({ className }: props) {
   };
 
   return (
-    <div className={`bubble backdrop-blur-xl flex gap-4 justify-stretch p-8 rounded-[3rem] z-10 ${className}`}>
-      {playlistVideos.length === 0 ? (
-        <>
-          <div className={playerStyles}>
-            <div className="w-full h-full animate-pulse bg-medium/20"></div>
-          </div>
-          <div className="flex flex-col gap-4 select-none grow animate-pulse">
-            <h3 className="w-full text-4xl text-transparent font-clock rounded-xl bg-medium/20">loading...</h3>
-            <h4 className="pl-2 text-3xl text-transparent max-w-32 rounded-xl font-pixel bg-medium/20 ">idk...</h4>
-          </div>
-        </>
-      ) : currSong.videoId.length > 0 ? ( // if this is false, something went wrong with loading the songs
-        <>
-          {/* 
+    <div className="relative">
+      <div className={`bubble flex gap-4 justify-stretch p-8 backdrop-blur-md rounded-[3rem] z-10 ${className}`}>
+        {playlistVideos.length === 0 ? (
+          <>
+            <div className={playerStyles}>
+              <div className="w-full h-full animate-pulse bg-medium/20"></div>
+            </div>
+            <div className="flex flex-col gap-4 select-none grow animate-pulse">
+              <h3 className="w-full text-4xl text-transparent font-clock rounded-xl bg-medium/20">loading...</h3>
+              <h4 className="pl-2 text-3xl text-transparent max-w-32 rounded-xl font-pixel bg-medium/20 ">idk...</h4>
+            </div>
+          </>
+        ) : currSong.videoId.length > 0 ? ( // if this is false, something went wrong with loading the songs
+          <>
+            {/* 
             MARK: thumbnail
           */}
-          <AnimatePresence mode="popLayout" custom={thumbnailDirection}>
-            {randomThumbnails.length > 0 &&
-              randomThumbnails.map((thumbIndex, i) => (
-                <motion.div
-                  key={`thumbnailHover${thumbIndex}-${i}`}
-                  className={`${playerStyles} thumbnail absolute w-52 shadow-none`}
-                  initial={{ rotate: 0, translateX: 0, opacity: 1 }}
-                  animate={{
-                    rotate: `-${6 * (randomThumbnails.length - i)}deg`,
-                    translateX: `-${1.5 * (randomThumbnails.length - i)}rem`,
-                    opacity: 1,
-                  }}
-                  exit={{ rotate: 0, translateX: 0, opacity: 0 }}
-                >
-                  <img
-                    src={playlistVideos[thumbIndex].thumbnail.url}
-                    className="object-cover w-auto h-auto scale-102 min-h-4/3"
-                    alt=""
-                  />
-                </motion.div>
-              ))}
-            <motion.div
-              custom={thumbnailDirection}
-              variants={thumbnailVariants}
-              initial="start"
-              animate="center"
-              exit="end"
-              title="click to show playlist!"
-              key={currSong.thumbnail.url}
-              className={`${playerStyles} relative thumbnail cursor-pointer hover:brightness-110 hover:scale-105 hover:active:scale-95 transition-[scale,brightness]`}
-              onMouseDown={(e) => {
-                e.stopPropagation();
-                setShowPlaylist((prev) => !prev);
-                setRandomThumbnails([]);
-              }}
-              onHoverStart={() =>
-                setRandomThumbnails(
-                  Array(2)
-                    .fill(1) // make array dense
-                    .map(() => Math.floor(Math.random() * playlistVideos.length)),
-                )
-              }
-              onHoverEnd={() => setRandomThumbnails([])}
-            >
-              <img src={currSong.thumbnail.url} alt="" className="object-cover w-auto h-auto scale-102 min-h-4/3" />
-            </motion.div>
-          </AnimatePresence>
-          {/* 
-            MARK: playlist
-          */}
-          <AnimatePresence>
-            {showPlaylist && (
-              <motion.div
-                key="playlist"
-                ref={playlistRef}
-                variants={playlistContainerVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                className="absolute p-4 bg-teal-100/50 -bottom-7/5 rounded-4xl backdrop-blur-xl w-96 h-104 bubble"
-              >
-                <motion.div
-                  variants={playlistElemVariants}
-                  className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip rounded-3xl mask-y-from-95% mask-y-to-100%"
-                >
-                  {playlistVideos
-                    .filter((pv) =>
-                      searchQuery.split(' ').every(
-                        (sq) =>
-                          pv.title
-                            .toLowerCase()
-                            .normalize('NFD')
-                            .replace(/\p{Diacritic}/gu, '')
-                            .includes(sq.toLowerCase()) ||
-                          pv.artist
-                            .toLowerCase()
-                            .normalize('NFD')
-                            .replace(/\p{Diacritic}/gu, '')
-                            .includes(sq.toLowerCase()),
-                      ),
-                    )
-                    .map((pv) => (
-                      <button
-                        key={`playlist-${pv.videoId}`}
-                        onClick={() => {
-                          setSong(pv.videoId);
-                          setShowPlaylist(false);
-                          if (!isPlaying) togglePause();
-                        }}
-                        className="relative flex flex-row cursor-pointer gap-2 p-2 transition-colors duration-500 h-28 shrink-0 hover:[&>div:first-child]:scale-110 hover:[&>div:first-child]:shadow-md hover:[&>div:first-child]:rotate-6 hover:bg-light/90 hover:inset-shadow-sm hover:inset-shadow-light rounded-3xl overflow-visible"
-                      >
-                        <div className="flex items-center h-full overflow-hidden transition-transform shadow-medium/50 shrink-0 aspect-square rounded-3xl">
-                          <img src={pv.thumbnail.url} className="object-cover w-auto h-auto min-h-4/3 " alt="" />
-                        </div>
-                        <div className="flex flex-col min-w-0">
-                          <span
-                            title={pv.title}
-                            className="-mb-1 overflow-hidden text-2xl font-clock text-medium text-nowrap text-ellipsis"
-                          >
-                            {pv.title}
-                          </span>
-                          <span className="pl-1 text-xl w-max font-pixel text-medium text-nowrap text-ellipsis">
-                            {pv.artist.split(' - Topic')[0]}
-                          </span>
-                        </div>
-                        {currSong.videoId === pv.videoId && (
-                          <div className="absolute w-2 h-2 rounded-full bg-dark bottom-4 right-4 animate-ping" />
-                        )}
-                      </button>
-                    ))}
-                </motion.div>
-                <motion.div
-                  layout
-                  variants={playlistElemVariants}
-                  style={{ borderRadius: '999px' }}
-                  className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble  bg-cyan-100/20 -bottom-16 left-0"
-                >
-                  <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
-                  <motion.input
-                    layout
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    type="text"
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    value={searchQuery}
-                    className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden text-medium!"
-                    placeholder="search for a song/artist!"
-                  />
-                </motion.div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-          {/* 
-            MARK: song info
-          */}
-          <div ref={titleBoxRef} className="flex flex-col justify-between h-full py-2 grow text-medium">
-            <AnimatePresence mode="popLayout">
-              {isLoading && (
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  exit={{ scale: 0 }}
-                  className="absolute flex items-center justify-center w-10 h-10 p-2 rounded-full bubble left-11 top-11"
-                >
-                  <img src={loading} className="opacity-50 animate-spin" alt="" />
-                </motion.div>
-              )}
-              <motion.div
-                key={currSong.videoId + currSong.title}
-                initial={{ translateY: '-2rem', opacity: 0 }}
-                animate={{ translateY: 0, opacity: 1 }}
-                exit={{ translateY: '2rem', opacity: 0 }}
-                className="flex flex-col w-auto min-w-full gap-4"
-              >
-                <h3
-                  title={currSong.title}
-                  className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4"
-                >
-                  {/* hacky fix to have the correct height lol */}
-                  <span className="text-transparent">h</span>
-                  <motion.span
-                    className="absolute w-min"
-                    ref={(elem) => {
-                      if (elem) titleTextRef.current = elem;
+            <AnimatePresence mode="popLayout" custom={thumbnailDirection}>
+              {randomThumbnails.length > 0 &&
+                randomThumbnails.map((thumbIndex, i) => (
+                  <motion.div
+                    key={`thumbnailHover${thumbIndex}-${i}`}
+                    className={`${playerStyles} thumbnail absolute w-52 shadow-none`}
+                    initial={{ rotate: 0, translateX: 0, opacity: 1 }}
+                    animate={{
+                      rotate: `-${6 * (randomThumbnails.length - i)}deg`,
+                      translateX: `-${1.5 * (randomThumbnails.length - i)}rem`,
+                      opacity: 1,
                     }}
-                    key={currSong.videoId}
-                    initial={{ left: '0.25rem', right: 'auto' }}
-                    animate={shouldScroll ? { left: 'auto', right: '0.5rem' } : 'initial'}
-                    transition={{
-                      repeat: Infinity,
-                      repeatType: 'reverse',
-                      delay: 3,
-                      repeatDelay: 5,
-                      duration: 7,
-                      ease: 'linear',
-                    }}
+                    exit={{ rotate: 0, translateX: 0, opacity: 0 }}
                   >
-                    {currSong.title}
-                  </motion.span>
-                </h3>
-                <h4 className="pl-2 text-3xl font-pixel">{currSong.artist.split(' - Topic')[0]}</h4>
+                    <img
+                      src={playlistVideos[thumbIndex].thumbnail.url}
+                      className="object-cover w-auto h-auto scale-102 min-h-4/3"
+                      alt=""
+                    />
+                  </motion.div>
+                ))}
+              <motion.div
+                custom={thumbnailDirection}
+                variants={thumbnailVariants}
+                initial="start"
+                animate="center"
+                exit="end"
+                title="click to show playlist!"
+                key={currSong.thumbnail.url}
+                className={`${playerStyles} relative thumbnail cursor-pointer hover:brightness-110 hover:scale-105 hover:active:scale-95 transition-[scale,brightness]`}
+                onMouseDown={(e) => {
+                  e.stopPropagation();
+                  setShowPlaylist((prev) => !prev);
+                  setRandomThumbnails([]);
+                }}
+                onHoverStart={() =>
+                  setRandomThumbnails(
+                    Array(2)
+                      .fill(1) // make array dense
+                      .map(() => Math.floor(Math.random() * playlistVideos.length)),
+                  )
+                }
+                onHoverEnd={() => setRandomThumbnails([])}
+              >
+                <img src={currSong.thumbnail.url} alt="" className="object-cover w-auto h-auto scale-102 min-h-4/3" />
               </motion.div>
             </AnimatePresence>
-            <div className="flex flex-col items-center w-full gap-3 pl-2">
-              <div className="flex flex-col w-full gap-2">
-                <input
-                  id="player-time"
-                  type="range"
-                  min={0}
-                  max={currSong.duration}
-                  value={elapsedTime}
-                  className="w-full h-1 rounded-full appearance-none bg-medium/20"
-                  style={{
-                    backgroundImage: `linear-gradient(to right, var(--medium) ${(elapsedTime / currSong.duration) * 100}%, transparent ${(elapsedTime / currSong.duration) * 100 + 0.1}%)`,
-                  }}
-                  onChange={(e) => {
-                    scrollTime(Number(e.target.value));
-                  }}
-                  onMouseUp={() => {
-                    if (playerRef && playerRef.current) seekTime();
-                  }}
-                  onKeyUp={() => {
-                    if (playerRef && playerRef.current) seekTime();
-                  }}
-                  onTouchEnd={() => {
-                    if (playerRef && playerRef.current) seekTime();
-                  }}
-                />
-                <div className="flex justify-between">
-                  <span>{`${Math.floor(elapsedTime / 60)}:${String(elapsedTime % 60).padStart(2, '0')}`}</span>
-                  <span>{`${Math.floor(currSong.duration / 60)}:${String(currSong.duration % 60).padStart(2, '0')}`}</span>
+            {/* 
+            MARK: song info
+          */}
+            <div ref={titleBoxRef} className="flex flex-col justify-between h-full py-2 grow text-medium">
+              <AnimatePresence mode="popLayout">
+                {isLoading && (
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    exit={{ scale: 0 }}
+                    className="absolute flex items-center justify-center w-10 h-10 p-2 rounded-full bubble left-11 top-11"
+                  >
+                    <img src={loading} className="opacity-50 animate-spin" alt="" />
+                  </motion.div>
+                )}
+                <motion.div
+                  key={currSong.videoId + currSong.title}
+                  initial={{ translateY: '-2rem', opacity: 0 }}
+                  animate={{ translateY: 0, opacity: 1 }}
+                  exit={{ translateY: '2rem', opacity: 0 }}
+                  className="flex flex-col w-auto min-w-full gap-4"
+                >
+                  <h3
+                    title={currSong.title}
+                    className="relative font-clock text-4xl overflow-x-clip text-nowrap mask-x-from-98% mask-x-to-100% -mb-4"
+                  >
+                    {/* hacky fix to have the correct height lol */}
+                    <span className="text-transparent">h</span>
+                    <motion.span
+                      className="absolute w-min"
+                      ref={(elem) => {
+                        if (elem) titleTextRef.current = elem;
+                      }}
+                      key={currSong.videoId}
+                      initial={{ left: '0.25rem', right: 'auto' }}
+                      animate={shouldScroll ? { left: 'auto', right: '0.5rem' } : 'initial'}
+                      transition={{
+                        repeat: Infinity,
+                        repeatType: 'reverse',
+                        delay: 3,
+                        repeatDelay: 5,
+                        duration: 7,
+                        ease: 'linear',
+                      }}
+                    >
+                      {currSong.title}
+                    </motion.span>
+                  </h3>
+                  <h4 className="pl-2 text-3xl font-pixel">{currSong.artist.split(' - Topic')[0]}</h4>
+                </motion.div>
+              </AnimatePresence>
+              <div className="flex flex-col items-center w-full gap-3 pl-2">
+                <div className="flex flex-col w-full gap-2">
+                  <input
+                    id="player-time"
+                    type="range"
+                    min={0}
+                    max={currSong.duration}
+                    value={elapsedTime}
+                    className="w-full h-1 rounded-full appearance-none bg-medium/20"
+                    style={{
+                      backgroundImage: `linear-gradient(to right, var(--medium) ${(elapsedTime / currSong.duration) * 100}%, transparent ${(elapsedTime / currSong.duration) * 100 + 0.1}%)`,
+                    }}
+                    onChange={(e) => {
+                      scrollTime(Number(e.target.value));
+                    }}
+                    onMouseUp={() => {
+                      if (playerRef && playerRef.current) seekTime();
+                    }}
+                    onKeyUp={() => {
+                      if (playerRef && playerRef.current) seekTime();
+                    }}
+                    onTouchEnd={() => {
+                      if (playerRef && playerRef.current) seekTime();
+                    }}
+                  />
+                  <div className="flex justify-between">
+                    <span>{`${Math.floor(elapsedTime / 60)}:${String(elapsedTime % 60).padStart(2, '0')}`}</span>
+                    <span>{`${Math.floor(currSong.duration / 60)}:${String(currSong.duration % 60).padStart(2, '0')}`}</span>
+                  </div>
                 </div>
-              </div>
-              {/* 
+                {/* 
                 MARK: buttons
               */}
-              <div
-                // initial={{ scale: 1 }}
-                // animate={isLoading ? { scale: 0.9 } : 'initial'}
-                className={`flex flex-row gap-1 h-16 *:h-full`}
-              >
-                {
+                <div
+                  // initial={{ scale: 1 }}
+                  // animate={isLoading ? { scale: 0.9 } : 'initial'}
+                  className={`flex flex-row gap-1 h-16 *:h-full`}
+                >
+                  {
+                    <Button
+                      disabled={isLoading}
+                      onClick={() => {
+                        setThumbnailDirection('left');
+                        enqueueSongDir('<');
+                        prevSong();
+                      }}
+                      className="rounded-l-3xl"
+                    >
+                      <img src={prev} className="w-3/5" />
+                    </Button>
+                  }
+                  <Button disabled={isLoading} onClick={togglePause}>
+                    <AnimatePresence mode="wait">
+                      <motion.img
+                        key={isPlaying ? 'pause' : 'play'}
+                        src={isPlaying ? pause : play}
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        exit={{ scale: 0 }}
+                        transition={{
+                          duration: 0.05,
+                        }}
+                        className="w-3/5"
+                      />
+                    </AnimatePresence>
+                  </Button>
                   <Button
                     disabled={isLoading}
                     onClick={() => {
-                      setThumbnailDirection('left');
-                      enqueueSongDir('<');
-                      prevSong();
+                      setThumbnailDirection('right');
+                      enqueueSongDir('>');
+                      nextSong();
                     }}
-                    className="rounded-l-3xl"
                   >
-                    <img src={prev} className="w-3/5" />
+                    <img src={next} className="w-3/5" />
                   </Button>
-                }
-                <Button disabled={isLoading} onClick={togglePause}>
-                  <AnimatePresence mode="wait">
-                    <motion.img
-                      key={isPlaying ? 'pause' : 'play'}
-                      src={isPlaying ? pause : play}
-                      initial={{ scale: 0 }}
-                      animate={{ scale: 1 }}
-                      exit={{ scale: 0 }}
-                      transition={{
-                        duration: 0.05,
-                      }}
-                      className="w-3/5"
-                    />
-                  </AnimatePresence>
-                </Button>
-                <Button
-                  disabled={isLoading}
-                  onClick={() => {
-                    setThumbnailDirection('right');
-                    enqueueSongDir('>');
-                    nextSong();
-                  }}
-                >
-                  <img src={next} className="w-3/5" />
-                </Button>
-                <Button disabled={isLoading} toggled={isShuffleOn} onClick={toggleShuffle}>
-                  <img src={shuffle} className="w-3/5" />
-                </Button>
-                <Button disabled={isLoading} toggled={isLoopOn} onClick={toggleLoop} className="rounded-r-3xl">
-                  <img src={loop} className="w-3/5" />
-                </Button>
-              </div>
-              {/* volume, do i want this to be vertical to be quirky? alternatively, 
+                  <Button disabled={isLoading} toggled={isShuffleOn} onClick={toggleShuffle}>
+                    <img src={shuffle} className="w-3/5" />
+                  </Button>
+                  <Button disabled={isLoading} toggled={isLoopOn} onClick={toggleLoop} className="rounded-r-3xl">
+                    <img src={loop} className="w-3/5" />
+                  </Button>
+                </div>
+                {/* volume, do i want this to be vertical to be quirky? alternatively, 
               press button for volume and a separate thing comes out the side. 
               too much work? */}
+              </div>
             </div>
-          </div>
-        </>
-      ) : (
-        <></> // TODO: create failure interface (simple enough, just a big frowny face with a small message)
-      )}
-      <Youtube
-        key={currSong.videoId}
-        style={{ display: 'none' }}
-        onReady={(e) => {
-          playerRef.current = e.target;
-          setRef(playerRef as RefObject<Youtube>);
-        }}
-        onEnd={() => {
-          updateTime(currSong.duration);
-          if (isLoopOn) {
-            setTimeout(() => {
-              if (playerRef && playerRef.current) {
-                playerRef.current.seekTo(0);
-                updateTime(0);
-              }
-            }, 500);
-          } else if (isPlaying) nextSong();
-        }}
-        videoId={currSong.videoId}
-        opts={{ playerVars: { autoplay } }}
-        className="absolute right-0 -bottom-6/5"
-      />
+          </>
+        ) : (
+          <></> // TODO: create failure interface (simple enough, just a big frowny face with a small message)
+        )}
+        <Youtube
+          key={currSong.videoId}
+          style={{ display: 'none' }}
+          onReady={(e) => {
+            playerRef.current = e.target;
+            setRef(playerRef as RefObject<Youtube>);
+          }}
+          onEnd={() => {
+            updateTime(currSong.duration);
+            if (isLoopOn) {
+              setTimeout(() => {
+                if (playerRef && playerRef.current) {
+                  playerRef.current.seekTo(0);
+                  updateTime(0);
+                }
+              }, 500);
+            } else if (isPlaying) nextSong();
+          }}
+          videoId={currSong.videoId}
+          opts={{ playerVars: { autoplay } }}
+          className="absolute right-0 -bottom-6/5"
+        />
+      </div>
+      {/* 
+            MARK: playlist
+          */}
+      <AnimatePresence>
+        {showPlaylist && (
+          <motion.div
+            key="playlist"
+            ref={playlistRef}
+            variants={playlistContainerVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="absolute p-4 bg-teal-100/50 top-78 left-16 rounded-4xl backdrop-blur-sm w-96 h-104 bubble"
+          >
+            <motion.div
+              variants={playlistElemVariants}
+              className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip rounded-3xl mask-y-from-95% mask-y-to-100%"
+            >
+              {playlistVideos
+                .filter((pv) =>
+                  searchQuery.split(' ').every(
+                    (sq) =>
+                      pv.title
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/\p{Diacritic}/gu, '')
+                        .includes(sq.toLowerCase()) ||
+                      pv.artist
+                        .toLowerCase()
+                        .normalize('NFD')
+                        .replace(/\p{Diacritic}/gu, '')
+                        .includes(sq.toLowerCase()),
+                  ),
+                )
+                .map((pv) => (
+                  <button
+                    key={`playlist-${pv.videoId}`}
+                    onClick={() => {
+                      setSong(pv.videoId);
+                      setShowPlaylist(false);
+                      if (!isPlaying) togglePause();
+                    }}
+                    className="relative flex flex-row cursor-pointer gap-2 p-2 transition-colors duration-500 h-28 shrink-0 hover:[&>div:first-child]:scale-110 hover:[&>div:first-child]:shadow-md hover:[&>div:first-child]:rotate-6 hover:bg-light/90 hover:inset-shadow-sm hover:inset-shadow-light rounded-3xl overflow-visible"
+                  >
+                    <div className="flex items-center h-full overflow-hidden transition-transform shadow-medium/50 shrink-0 aspect-square rounded-3xl">
+                      <img src={pv.thumbnail.url} className="object-cover w-auto h-auto min-h-4/3 " alt="" />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span
+                        title={pv.title}
+                        className="-mb-1 overflow-hidden text-2xl font-clock text-medium text-nowrap text-ellipsis"
+                      >
+                        {pv.title}
+                      </span>
+                      <span className="pl-1 text-xl w-max font-pixel text-medium text-nowrap text-ellipsis">
+                        {pv.artist.split(' - Topic')[0]}
+                      </span>
+                    </div>
+                    {currSong.videoId === pv.videoId && (
+                      <div className="absolute w-2 h-2 rounded-full bg-dark bottom-4 right-4 animate-ping" />
+                    )}
+                  </button>
+                ))}
+            </motion.div>
+            <motion.div
+              layout
+              variants={playlistElemVariants}
+              style={{ borderRadius: '999px' }}
+              className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble backdrop-blur-xl bg-cyan-100/20 -bottom-16 left-0"
+            >
+              <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
+              <motion.input
+                layout
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                type="text"
+                onChange={(e) => setSearchQuery(e.target.value)}
+                value={searchQuery}
+                className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden text-medium!"
+                placeholder="search for a song/artist!"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

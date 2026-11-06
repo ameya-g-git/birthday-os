@@ -13,7 +13,12 @@ import { useChatbot } from '../hooks/useChatbot';
 import { MousePosition } from '../context/MousePosition';
 import { useKeyPress } from '../hooks/useKeyPress';
 
-export default function BirthdAI() {
+interface props {
+  className?: string;
+  moveToTop?: () => void;
+}
+
+export default function BirthdAI({ className, moveToTop }: props) {
   const [showLLMDisclaimer, setShowLLMDisclaimer] = useState(false);
   const [waitingForResponse, setWaitingForResponse] = useState(false); // when the user is waiting for the response to load
   const [typeIndex, setTypeIndex] = useState(0); // used to simulate a typing effect on responses
@@ -101,7 +106,7 @@ export default function BirthdAI() {
         if (waitingForResponse) setChatbotState('typing');
         setWaitingForResponse(false);
       },
-      1000 + Math.random() * 2000,
+      1000 + Math.random() * 3000,
     );
 
     return () => {
@@ -136,6 +141,8 @@ export default function BirthdAI() {
       windowHeight="40rem"
       icon={birthdai}
       name="birthdAI.exe"
+      className={className}
+      moveToTop={moveToTop}
     >
       <div className="relative flex flex-row w-full h-48 gap-4 p-4 bg-teal-100 shrink-0 bubble">
         <img src={msgHeader} className="absolute left-0 scale-150 top-4 opacity-70 brightness-120" alt="" />

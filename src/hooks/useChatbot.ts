@@ -61,7 +61,7 @@ function chatReducer(state: ChatState, action: Action) {
       'Hey!',
       'Meow.',
       currDate < BIRTHDAY
-        ? `Your birthday's in ${Math.round((BIRTHDAY.getTime() - currDate.getTime()) / (1000 * 60 * 60 * 24))}, so exciting!`
+        ? `Your birthday's in ${Math.round((BIRTHDAY.getTime() - currDate.getTime()) / (1000 * 60 * 60 * 24))} days, so exciting!`
         : 'Happy birthday!',
     ],
     'music,player,song,songs,maneskin,toby fox,dove cameron': [
