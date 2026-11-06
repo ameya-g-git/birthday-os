@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import Button from './Button';
 import ccIcon from '/assets/img/chatbot/cc_icon.png';
+import jerryIcon from '/assets/img/bg/jerry.png';
 import { useKeyPress } from '../hooks/useKeyPress';
 
 interface props {
@@ -15,11 +16,12 @@ interface props {
 export default function LoginScreen({ showSignIn, setShowSignIn, currUser, setCurrUser }: props) {
   const [showHint, setShowHint] = useState(false);
   const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(currUser === 'jerry' ? 'ILoveMyCh33se12!' : '');
   const [fieldEdited, setFieldEdited] = useState(false);
 
   if (!fieldEdited && !showHint) {
     setUsername(currUser);
+    setPassword(currUser === 'jerry' ? 'ILoveMyCh33se12!' : '');
     setFieldEdited(true);
   }
 
@@ -55,7 +57,7 @@ export default function LoginScreen({ showSignIn, setShowSignIn, currUser, setCu
           exit={{ opacity: 0 }}
           className="fixed top-0 left-0 flex flex-col items-center justify-center w-full h-full gap-8 bg-dark/50 z-99 backdrop-blur-lg"
         >
-          <img src={currUser === 'cc' ? ccIcon : ''} className="w-40 p-2 rounded-full bubble" alt="" />
+          <img src={currUser === 'cc' ? ccIcon : jerryIcon} className="w-40 p-2 rounded-full bubble" alt="" />
           <div className="flex flex-col items-center gap-4">
             <div className="relative flex items-center gap-0">
               <input
@@ -65,7 +67,6 @@ export default function LoginScreen({ showSignIn, setShowSignIn, currUser, setCu
                 value={username}
                 onChange={(e) => {
                   setUsername(e.target.value);
-                  // setShowHint(false);
                 }}
                 id=""
               />
@@ -83,7 +84,6 @@ export default function LoginScreen({ showSignIn, setShowSignIn, currUser, setCu
                 value={password}
                 onChange={(e) => {
                   setPassword(e.target.value);
-                  // setShowHint(false);
                 }}
                 id=""
               />
