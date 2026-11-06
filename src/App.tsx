@@ -148,7 +148,7 @@ export default function App() {
         : contHeight - (convertToPx(sticker.top, contHeight) + sticker.height);
     const leftEdge =
       'left' in sticker
-        ? convertToPx(sticker.left, contHeight)
+        ? convertToPx(sticker.left, contWidth)
         : contWidth - (convertToPx(sticker.right, contWidth) + sticker.width);
     const rightEdge =
       'right' in sticker
@@ -191,7 +191,7 @@ export default function App() {
         right: Infinity,
       };
 
-      function updateSnap(cEdge: 'top' | 'bottom' | 'left' | 'right', cPos: AllPos, ePos: AllPos, contSize: number) {
+      function updateSnap(cEdge: 'top' | 'bottom' | 'left' | 'right', cPos: AllPos, ePos: AllPos, contLength: number) {
         const BORDER_SIZE = 16;
 
         let opp: 'top' | 'bottom' | 'left' | 'right';
@@ -222,7 +222,7 @@ export default function App() {
           Math.abs(cPos[cEdge] - ePos[cEdge]) < Math.abs(cPos[cEdge] - closestSnaps[cEdge])
         ) {
           closestSnaps[cEdge] = ePos[cEdge];
-          closestSnaps[opp] = contSize - ePos[cEdge] + oppOffset;
+          closestSnaps[opp] = contLength - ePos[cEdge] + oppOffset;
           result.snap = true;
 
           // snap positions (whether its top, left, right, or bottom) relative to the TL corner
@@ -251,13 +251,13 @@ export default function App() {
 
         // check if opposite edges from the sticker and the other one match (snapping adjacently)
         if (
-          Math.abs(cPos[cEdge] - (contSize - ePos[opp])) < 16 &&
-          Math.abs(cPos[cEdge] - (contSize - ePos[opp])) < Math.abs(cPos[cEdge] - (contSize - closestSnaps[opp]))
+          Math.abs(cPos[cEdge] - (contLength - ePos[opp])) < 16 &&
+          Math.abs(cPos[cEdge] - (contLength - ePos[opp])) < Math.abs(cPos[cEdge] - (contLength - closestSnaps[opp]))
         ) {
           const SNAP_OFFSET = 8; // used for gaps between adjacent stickers : )
 
           closestSnaps[opp] = ePos[opp] - Math.abs(oppOffset) - SNAP_OFFSET;
-          closestSnaps[cEdge] = contSize - ePos[opp] + SNAP_OFFSET;
+          closestSnaps[cEdge] = contLength - ePos[opp] + SNAP_OFFSET;
           result.snap = true;
 
           const snapRelToTop = cEdge === 'top' ? closestSnaps.top - BORDER_SIZE : contHeight - closestSnaps.bottom;
@@ -293,8 +293,6 @@ export default function App() {
       const relSnapLeft = (closestSnaps.left / contWidth) * 100;
       const relSnapRight = (closestSnaps.right / contWidth) * 100;
 
-      // console.log(currRelPosition, { relSnapTop, relSnapBottom, relSnapLeft, relSnapRight });
-
       result.newPosition = {
         top: relSnapTop === Infinity ? currRelPosition.top : relSnapTop,
         bottom: relSnapBottom === Infinity ? currRelPosition.bottom : relSnapBottom,
@@ -314,6 +312,7 @@ export default function App() {
       const { top, left, bottom, right } = posToEdges(rect, contSize);
 
       const isHovering =
+        deleteImages &&
         left < position.x &&
         position.x < width - right && // make positions relative to top-left corner
         top < position.y &&
@@ -326,7 +325,7 @@ export default function App() {
     for (let i = 0; i < imgStickers.length; i++) {
       checkStickerHover(imgStickers[i].rect, i);
     }
-  }, [imgStickers, posToEdges, position.x, position.y, stickerHoverId]);
+  }, [deleteImages, imgStickers, posToEdges, position.x, position.y, stickerHoverId]);
   return (
     <>
       <div
@@ -374,10 +373,17 @@ export default function App() {
                     {/* ignore the first image (just the box around the desktop) */}
                     {imgStickers.map(
                       (sImg, i) =>
-                        i > 0 && <DesktopSticker sImg={sImg} deletable={deleteImages} hover={stickerHoverId === i} />,
+                        i >= 0 && (
+                          <DesktopSticker
+                            key={`img-sticker-${i}`}
+                            sImg={sImg}
+                            deletable={deleteImages}
+                            hover={stickerHoverId === i}
+                          />
+                        ),
                     )}
+                    {deleteImages && <DeleteCursor hover={stickerHoverId > 0} />}
                   </AnimatePresence>
-                  <DeleteCursor deletable={deleteImages} />
                 </div>
                 <div
                   id="center-logo"
@@ -414,10 +420,10 @@ export default function App() {
                 </div>
                 <MusicPlayer className="absolute h-72 top-9 left-9 w-2xl" />
                 <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start gap-8 isolate w-lg h-128 top-12 right-12">
-                <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start gap-8 w-lg h-128 top-12 right-12">
-                  <BirthdAI />
-                  <Gallery />
+                  <BirthdAI className={topWindowId === 'bday' ? 'z-20' : ''} moveToTop={() => setTopWindowId('bday')} />
                   <Gallery
+                    className={topWindowId === 'photo' ? 'z-20' : ''}
+                    moveToTop={() => setTopWindowId('photo')}
                     addImgSticker={(imgSticker: StickerImageRect) => setImgStickers((prev) => [...prev, imgSticker])}
                     stickerCont={stickerContRef}
                     checkStickerSnap={checkSnapping}
