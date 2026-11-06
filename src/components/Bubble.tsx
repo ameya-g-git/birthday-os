@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useContext } from 'react';
+import { useState, useCallback, useEffect, useContext, memo } from 'react';
 import clsx from 'clsx';
 
 import bubble from '/assets/img/bg/bubble.svg';
@@ -15,7 +15,7 @@ interface props {
   // offset: position;
 }
 
-export default function Bubble({ top, left, z = 1, width }: props) {
+const Bubble = memo(({ top, left, z = 1, width }: props) => {
   const mousePosition = useContext(MousePosition);
   const [offset, setOffset] = useState<position>({
     x: 0,
@@ -73,4 +73,6 @@ export default function Bubble({ top, left, z = 1, width }: props) {
       />
     </div>
   );
-}
+});
+
+export default Bubble;
