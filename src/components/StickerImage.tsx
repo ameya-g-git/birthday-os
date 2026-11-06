@@ -1,43 +1,56 @@
 import { type Variants, AnimatePresence, motion } from 'motion/react';
-import { useState, useContext, useCallback, useEffect } from 'react';
+import { useState, useContext, useCallback, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { MousePosition } from '../context/MousePosition';
 import { useKeyPress } from '../hooks/useKeyPress';
+import type { Rect, SnapPosition, StickerImageRect, stickerPosition } from '../types/StickerImageRect';
 
 interface StickerImageProps {
   src: string;
   name: string;
+  className?: string;
   scaleFactor: number;
   imgDirection: 'left' | 'right' | 'drag';
   setImgDirection: (dir: 'left' | 'right' | 'drag') => void;
+  addImgSticker: (imgSticker: StickerImageRect) => void;
+  stickerContSize: {
+    width: number;
+    height: number;
+  };
+  checkSnapping: (si: Rect) => SnapPosition;
 }
 
-export default function StickerImage({ src, name, scaleFactor, imgDirection, setImgDirection }: StickerImageProps) {
+export default function StickerImage({
+  src,
+  name,
+  className,
+  scaleFactor,
+  imgDirection,
+  setImgDirection,
+  addImgSticker,
+  stickerContSize,
+  checkSnapping,
+}: StickerImageProps) {
   const [isDragging, setIsDragging] = useState(false);
+
+  // used so that while sticker is exiting (not being placed), the user can't still put it down during the animation
+  const [isStickerExiting, setIsStickerExiting] = useState(false);
+  const isExitingRef = useRef(isStickerExiting); // using a ref since sometimes the state can be stale when letting go of mouse
 
   const { x: mouseX, y: mouseY } = useContext(MousePosition);
   const [{ initX, initY }, setInitPos] = useState({ initX: 0, initY: 0 });
+  const [{ stickerTopPercent, stickerLeftPercent }, setStickerPos] = useState({
+    stickerTopPercent: 0,
+    stickerLeftPercent: 0,
+  });
   const [imgSize, setImgSize] = useState({ width: 0, height: 0 });
-  const [{ offsetX, offsetY }, setCursorOffset] = useState({ offsetX: 0, offsetY: 0 });
-
-  const [canStick, setCanStick] = useState(false);
 
   const isDragDistanceSmall = useCallback(() => {
     const dist = (mouseX - initX) ** 2 + (mouseY - initY) ** 2;
-    return dist < 40000; // if drag is less than 1000px, drag radius is too small for action
-  }, [initX, initY, mouseX, mouseY]);
+    return dist < 40000 / scaleFactor; // if drag is less than some amount, drag radius is too small for action
+  }, [initX, initY, mouseX, mouseY, scaleFactor]);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      setCanStick(!isDragDistanceSmall());
-    }, 16);
-
-    return () => clearTimeout(timeout);
-  }, [isDragDistanceSmall, mouseX, mouseY, canStick]);
-
-  // offset[X|Y] is used to measure the cursor's offset from the top left corner of the img
-  // since the image will be changing stacking contexts, this value is necessary to keep the img in the same absolute position
-
+  // variants for the preview image, changes animations on drag
   const previewVariants: Variants = {
     start: (direction: 'left' | 'right' | 'drag') => {
       if (direction === 'drag') return { translateX: 0, scale: 0.8, rotate: 0, opacity: 0 };
@@ -50,36 +63,85 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
         };
     },
     center: { translateX: 0, scale: 1, rotate: 0, opacity: 1 },
-    end: (direction: 'left' | 'right' | 'drag') => {
-      if (direction === 'drag') return { scale: 1 };
-      else
-        return {
-          translateX: direction === 'right' ? '-8rem' : '8rem',
-          scale: 1,
-          rotate: direction === 'right' ? '-6deg' : '6deg',
-          opacity: 0,
-        };
-    },
+    end: (direction: 'left' | 'right' | 'drag') => ({
+      translateX: direction === 'right' ? '-8rem' : '8rem',
+      scale: 1,
+      rotate: direction === 'right' ? '-6deg' : '6deg',
+      opacity: 0,
+    }),
   };
 
   const stickerVariants: Variants = {
-    start: { border: '4px solid white', scale: 1 },
-    animate: { border: 'none', scale: isDragDistanceSmall() ? 1.1 : scaleFactor + 0.1 },
-    end: (canStick: boolean) => ({
+    start: {
       border: '4px solid white',
-      scale: canStick ? scaleFactor : 2,
-      opacity: canStick ? 1 : 0,
+      scale: 1,
+      backgroundColor: 'color-mix(in oklab, var(--light) 30%, transparent)',
+    },
+    animate: {
+      border: 'none',
+      scale: isDragDistanceSmall() ? 1.1 : scaleFactor * 1.05,
+      backgroundColor: 'color-mix(in oklab, var(--light) 30%, transparent)',
+    },
+    end: (sticking: boolean) => ({
+      border: 'none',
+      scale: sticking ? scaleFactor : scaleFactor * 0.5,
+      opacity: sticking ? 1 : 0,
+      backgroundColor: 'transparent',
       transition: { ease: 'backOut', duration: 0.5 },
     }),
   };
 
-  useKeyPress('Escape', () => setIsDragging(false));
+  useKeyPress('Escape', () => {
+    setIsStickerExiting(true);
+    setIsDragging(false);
+  });
 
-  // // mouseY + offsetY means the image has its same absolute position regardless of where the mouse clicks
-  // // if the drag distance is large enough, the image is offset by (-1/2 * size difference)
-  // so the image resizes from the center instead of the top-left
-  // const dragImgTop = `calc(${mouseY + offsetY}px - ${isDragDistanceSmall() ? '0px' : `(${maxHeight} - ${imgSize.height}px) / 2`})`;
-  // const dragImgLeft = `calc(${mouseX + offsetX}px - ${isDragDistanceSmall() ? '0px' : `(${maxWidth} - ${imgSize.width}px) / 2`})`;
+  useEffect(() => {
+    isExitingRef.current = isStickerExiting;
+  }, [isStickerExiting]);
+
+  const canStick = !isStickerExiting && !isDragDistanceSmall();
+
+  // calculating the offset of the image based on cursor position (inspired by DesktopItem's functionality)
+  const offsetXPercent = ((mouseX - initX) / stickerContSize.width) * 100;
+  const offsetYPercent = ((mouseY - initY) / stickerContSize.height) * 100;
+
+  const stickerTopAdjustedSpeed = isDragging
+    ? `${stickerTopPercent + offsetYPercent * (isDragDistanceSmall() ? 0.1 : 1)}%`
+    : `${stickerTopPercent}%`;
+
+  const stickerLeftAdjustedSpeed = isDragging
+    ? `${stickerLeftPercent + offsetXPercent * (isDragDistanceSmall() ? 0.1 : 1)}%`
+    : `${stickerLeftPercent}%`;
+
+  // used to calculate the relative distance between congruent edges after being scaled
+  // if the scale factor is 1 + n, then the object's height has increased by (n * height)
+  // since each edge grows equally from the center, the change in their position (height) is just half of this
+  const RELATIVE_SIZE_DIFFERENCE = (scaleFactor - 1) / 2;
+
+  const newStickerTopPercent =
+    stickerTopPercent - RELATIVE_SIZE_DIFFERENCE * (imgSize.height / stickerContSize.height) * 100 + offsetYPercent;
+  const newStickerLeftPercent =
+    stickerLeftPercent - RELATIVE_SIZE_DIFFERENCE * (imgSize.width / stickerContSize.width) * 100 + offsetXPercent;
+
+  // take the top/left %, add the image height/width in %, and subtract from 100 to get the bottom/right %
+  const newStickerBottomPercent =
+    100 - (newStickerTopPercent + ((imgSize.height * scaleFactor) / stickerContSize.height) * 100);
+  const newStickerRightPercent =
+    100 - (newStickerLeftPercent + ((imgSize.width * scaleFactor) / stickerContSize.width) * 100);
+
+  const currStickerRect: Rect = {
+    top: `${newStickerTopPercent}%`,
+    left: `${newStickerLeftPercent}%`,
+    width: imgSize.width * scaleFactor,
+    height: imgSize.height * scaleFactor,
+  };
+
+  const snapPosition = checkSnapping(currStickerRect);
+  const stickerSnapTop =
+    snapPosition.newPosition.top + RELATIVE_SIZE_DIFFERENCE * (imgSize.height / stickerContSize.height) * 100;
+  const stickerSnapLeft =
+    snapPosition.newPosition.left + RELATIVE_SIZE_DIFFERENCE * (imgSize.width / stickerContSize.width) * 100;
 
   return (
     <>
@@ -87,7 +149,6 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
         <AnimatePresence custom={imgDirection} mode="popLayout">
           <motion.img
             layout="size"
-            layoutId={`img-drag`}
             key={`photo-${name}`}
             draggable={false}
             custom={imgDirection}
@@ -96,12 +157,15 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
             animate="center"
             exit="end"
             src={src}
-            className="z-10 object-contain w-auto h-full max-w-full max-h-full transition-shadow border-8 border-white shadow-lg active:shadow-dark/25 active:shadow-xl shadow-dark/50"
+            className={`${className} z-10 transition-[scale,box-shadow,background-color] hover:scale-105 hover:bg-light/30 object-contain w-auto h-full max-w-full max-h-full border-8 border-white shadow-lg cursor-pointer active:shadow-dark/25 active:shadow-xl shadow-dark/50`}
             onMouseDown={(e) => {
               const { top, left, width, height } = e.currentTarget.getBoundingClientRect();
 
               setInitPos({ initX: mouseX, initY: mouseY });
-              setCursorOffset({ offsetX: left - mouseX, offsetY: top - mouseY });
+              setStickerPos({
+                stickerTopPercent: (top / stickerContSize.height) * 100,
+                stickerLeftPercent: (left / stickerContSize.width) * 100,
+              });
               setImgSize({ width, height });
 
               setIsDragging(true);
@@ -111,34 +175,65 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
           />
         </AnimatePresence>
       ) : (
-        <div key={'img-sticker'} className="w-full h-full" />
+        <div key={'img-sticker'} style={{ ...imgSize }} />
       )}
-      {/* 
-        why the hell does this not work
-        for some reason, updating layoutId by state is not working???
-      */}
       {createPortal(
         <AnimatePresence custom={canStick}>
           {isDragging && (
             <motion.img
               layout
               layoutId={`img-sticker`}
-              className="fixed z-20"
+              className="absolute z-30"
               variants={stickerVariants}
-              custom={canStick}
               initial="start"
               animate="animate"
               exit="end"
               transition={{ ease: 'circOut' }}
-              onMouseUp={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                if (!isDragDistanceSmall()) setCanStick(false);
+              onMouseUp={() => {
+                let stickerPosition: stickerPosition;
+
+                let stickerTop = newStickerTopPercent;
+                let stickerBottom = newStickerBottomPercent;
+                let stickerLeft = newStickerLeftPercent;
+                let stickerRight = newStickerRightPercent;
+
+                if (snapPosition.snap) {
+                  const { top, bottom, left, right } = snapPosition.newPosition;
+
+                  stickerTop = top;
+                  stickerBottom = bottom;
+                  stickerLeft = left;
+                  stickerRight = right;
+                }
+
+                if (isExitingRef && !isExitingRef.current && canStick) {
+                  if (stickerTop < stickerBottom) {
+                    if (stickerLeft < stickerRight)
+                      stickerPosition = { top: `${stickerTop}%`, left: `${stickerLeft}%` };
+                    else stickerPosition = { top: `${stickerTop}%`, right: `${stickerRight}%` };
+                  } else {
+                    if (stickerLeft < stickerRight)
+                      stickerPosition = { bottom: `${stickerBottom}%`, left: `${stickerLeft}%` };
+                    else stickerPosition = { bottom: `${stickerBottom}%`, right: `${stickerRight}%` };
+                  }
+
+                  const newSticker = {
+                    src,
+                    rect: {
+                      ...stickerPosition,
+                      width: imgSize.width * scaleFactor,
+                      height: imgSize.height * scaleFactor,
+                    },
+                  };
+
+                  addImgSticker(newSticker);
+                }
+                setIsStickerExiting(false);
                 setIsDragging(false);
               }}
               style={{
-                top: mouseY + offsetY,
-                left: mouseX + offsetX,
+                top: snapPosition.snap ? `${stickerSnapTop}%` : stickerTopAdjustedSpeed,
+                left: snapPosition.snap ? `${stickerSnapLeft}%` : stickerLeftAdjustedSpeed,
                 width: imgSize.width,
                 height: imgSize.height,
               }}
@@ -146,8 +241,23 @@ export default function StickerImage({ src, name, scaleFactor, imgDirection, set
               alt=""
             />
           )}
+          {canStick &&
+            isDragging &&
+            snapPosition.borders.map(({ dir, ...pos }, i) => (
+              <motion.div
+                key={`snap-border-${i}`}
+                className="absolute opacity-75"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                style={{
+                  ...pos,
+                  backgroundImage: `linear-gradient(to ${dir}, var(--light), transparent)`,
+                }}
+              />
+            ))}
         </AnimatePresence>,
-        document.body,
+        document.getElementById('sticker-imgs')!,
       )}
     </>
   );

@@ -1,24 +1,41 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 import DesktopIcon from './DesktopIcon';
 import Button from './Button';
 
 import arrow from '/assets/img/gallery/arrow.svg';
+import sticker from '/assets/img/gallery/sticker.svg';
+import gallery from '/assets/img/gallery/gallery.png';
 import StickerImage from './StickerImage';
+import type { StickerImageRect, SnapPosition, Rect } from '../types/StickerImageRect';
 
 interface SortCriteria {
   on: 'date' | 'name';
   reverse: boolean;
 }
 
-// TODO: use a scale factor instead? and then compute top, left as already done, and multiply width, height by the scale factor to get the correct rectangle.. hmm
+interface props {
+  stickerCont: RefObject<HTMLDivElement | null>;
+  addImgSticker: (imgSticker: StickerImageRect) => void;
+  checkStickerSnap: (si: Rect) => SnapPosition;
+  className?: string;
+  moveToTop?: () => void;
+}
 
-export default function Gallery() {
+export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, className, moveToTop }: props) {
   const imagePaths = useMemo(() => {
-    let imgs = Object.keys(import.meta.glob('/public/assets/gallery/*.png'));
-    if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.png'));
+    let imgs = Object.keys(import.meta.glob('/public/assets/gallery/hidden/*.webp'));
+    if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.webp'));
     return imgs;
   }, []);
+
+  const miniImages = useMemo(() => {
+    let imgs = Object.keys(import.meta.glob('/public/assets/gallery/mini/*.webp'));
+    if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/IDK/*.webp'));
+    return imgs;
+  }, []);
+
+  const FOOTER_HEIGHT = 80;
 
   const [currIndex, setCurrIndex] = useState(0);
   const [imgDirection, setImgDirection] = useState<'left' | 'right' | 'drag'>('right');
@@ -91,22 +108,33 @@ export default function Gallery() {
     setCurrIndex(getSortedImagePaths(newCriteria).findIndex((elem) => elem == currElem));
   }
 
-  const imgSrc = getSortedImagePaths(sortCriteria)[currIndex];
+  const imgSrc =
+    currIndex < imagePaths.length ? getSortedImagePaths(sortCriteria)[currIndex] : '20261027-2139_stickers!!';
   const { imgDate, imgName } = splitFileNameFromPath(imgSrc);
+  const stickerContSize =
+    stickerCont && stickerCont.current
+      ? {
+          width: stickerCont.current.getBoundingClientRect().width,
+          height: stickerCont.current.getBoundingClientRect().height,
+        }
+      : { width: window.innerWidth, height: window.innerHeight - FOOTER_HEIGHT };
+  // subtracting the current height of footer on my end, jank but it is what it is
 
   return (
     <DesktopIcon
-      windowTopPercent={50}
+      windowTopPercent={30}
       windowLeftPercent={37}
       windowWidth="45rem"
       windowHeight="35rem"
-      icon={''}
+      icon={gallery}
       name="photos"
+      className={className}
+      moveToTop={moveToTop}
     >
       <div className="flex flex-row w-full h-full isolate">
         <div id="imgs" className="flex flex-col w-full h-full min-w-0 gap-4">
           <div
-            className="relative flex flex-row items-center w-full min-h-0 px-16 pt-12 grow overflow-x-clip"
+            className="relative flex flex-row items-center w-full min-h-0 p-12 pb-0 grow overflow-x-clip"
             id="img-preview"
           >
             <button
@@ -146,29 +174,52 @@ export default function Gallery() {
             <Button
               onClick={() => {
                 setImgDirection('left');
-                setCurrIndex((prev) => (prev > 0 ? prev - 1 : imagePaths.length - 1));
+                // below, this would typically jump to imagePaths.length - 1.
+                // however, since the sticker pack exists, we shift this forward by 1
+                setCurrIndex((prev) => (prev > 0 ? prev - 1 : imagePaths.length));
               }}
-              className="z-10 w-16 h-16"
+              className="w-16 h-16 shrink-0"
             >
               <img src={arrow} alt="previous image" className="w-3/5 -scale-x-100" />
             </Button>
-            {/* TODO: remove overflow when dragging the img */}
             <div className="flex flex-col items-center justify-center h-full gap-2 grow">
-              <StickerImage
-                scaleFactor={1.5}
-                src={imgSrc}
-                name={imgName}
-                imgDirection={imgDirection}
-                setImgDirection={setImgDirection}
-              />
+              {currIndex < imagePaths.length ? (
+                <StickerImage
+                  scaleFactor={1.35}
+                  src={imgSrc}
+                  name={imgName}
+                  imgDirection={imgDirection}
+                  setImgDirection={setImgDirection}
+                  stickerContSize={stickerContSize}
+                  addImgSticker={addImgSticker}
+                  checkSnapping={checkStickerSnap}
+                />
+              ) : (
+                <div className="flex flex-row flex-wrap justify-between px-10">
+                  {miniImages.map((src) => (
+                    <StickerImage
+                      className="w-auto! h-16! border-none! shadow-none!"
+                      scaleFactor={3}
+                      src={src}
+                      name={splitFileNameFromPath(src).imgName}
+                      imgDirection={imgDirection}
+                      setImgDirection={setImgDirection}
+                      addImgSticker={addImgSticker}
+                      stickerContSize={stickerContSize}
+                      checkSnapping={checkStickerSnap}
+                    />
+                  ))}
+                </div>
+              )}
               <caption className="italic text-dark/60">test caption</caption>
             </div>
             <Button
               onClick={() => {
                 setImgDirection('right');
-                setCurrIndex((prev) => (prev < imagePaths.length - 1 ? prev + 1 : 0));
+                // ditto (for the sticker pack) but in the other direction
+                setCurrIndex((prev) => (prev < imagePaths.length ? prev + 1 : 0));
               }}
-              className="w-16 h-16"
+              className="w-16 h-16 shrink-0"
             >
               <img src={arrow} alt="next image" className="w-3/5" />
             </Button>
@@ -206,6 +257,18 @@ export default function Gallery() {
                 </div>
               </button>
             ))}
+            <div id={`img-btn-${imagePaths.length}`} className="h-full p-2 aspect-square shrink-0">
+              <Button
+                onClick={() => {
+                  setImgDirection('right');
+                  setCurrIndex(imagePaths.length);
+                }}
+                className="flex items-center justify-center w-full h-full p-2"
+                title="stickers!!! yay!!"
+              >
+                <img src={sticker} className="object-contain w-auto h-auto max-w-full max-h-full" alt="" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>

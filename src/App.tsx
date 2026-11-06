@@ -1,5 +1,5 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
+import localforage from 'localforage';
 
 import logoBubble from '/assets/img/bg/bubble_logo.svg';
 import starCurve from '/assets/img/bg/star_curve.svg';
@@ -9,9 +9,15 @@ import halftone from '/assets/img/bg/halftone.png';
 import sun from '/assets/img/bg/sun.png';
 import wave from '/assets/img/bg/radial_wave.png';
 import rays from '/assets/img/bg/radial_ray.png';
-import bdayOS from '/assets/img/bg/bdayos.png';
 import jerry from '/assets/img/chatbot/jerry.png';
 
+import {
+  isStickerImageRect,
+  type AllPos,
+  type Rect,
+  type SnapPosition,
+  type StickerImageRect,
+} from './types/StickerImageRect';
 import useMousePosition from './hooks/useMousePosition';
 import { MousePosition } from './context/MousePosition';
 import Bubble from './components/Bubble';
@@ -21,16 +27,69 @@ import BirthdAI from './components/BirthdAI';
 import OSMenu from './components/OSMenu';
 import Gallery from './components/Gallery';
 import LoginScreen from './components/LoginScreen';
+import DesktopSticker from './components/DesktopSticker';
+import DeleteCursor from './components/DeleteCursor';
+import { AnimatePresence } from 'motion/react';
 
 export default function App() {
+  const FOOTER_HEIGHT = 80; // footer is 80px tall
+  const SNAP_INSET = 20; // the inset of the snappable area around the screen
   const wavenumber = 20; // heh
   const position = useMousePosition();
 
-  const [showOSMenu, setShowOSMenu] = useState(false);
+  const [topWindowId, setTopWindowId] = useState<'bday' | 'photo'>('bday');
   const [currUser, setCurrUser] = useState<'cc' | 'jerry'>('cc');
   const [showSignIn, setShowSignIn] = useState(false);
   const [isVFXSimple, setIsVFXSimple] = useState(true);
+  const [deleteImages, setDeleteImages] = useState(false);
+  const [stickerHoverId, setStickerHoverId] = useState<number>(-1);
 
+  const stickerContRef = useRef<HTMLDivElement>(null);
+
+  // this is just an inset rectangle around the screen area
+  const [imgStickers, setImgStickers] = useState<StickerImageRect[]>([
+    {
+      src: '',
+      rect: {
+        width: window.innerWidth - 2 * SNAP_INSET,
+        height: window.innerHeight - FOOTER_HEIGHT - 2 * SNAP_INSET,
+        top: `${(SNAP_INSET / window.innerHeight) * 100}%`,
+        left: `${(SNAP_INSET / (window.innerWidth - FOOTER_HEIGHT)) * 100}%`,
+      },
+    },
+  ]);
+
+  // deal with stickers in localforage
+  useEffect(() => {
+    // localforage.removeItem('ccbirthday-stickers');
+    localforage.getItem('ccbirthday-stickers').then((val) => {
+      if (val !== null && Array.isArray(val) && val.every((v) => isStickerImageRect(v))) {
+        setImgStickers(val);
+      }
+    });
+  }, []);
+
+  useEffect(() => {
+    localforage.setItem('ccbirthday-stickers', imgStickers);
+  }, [imgStickers]);
+
+  // delete images handler   : )
+  useEffect(() => {
+    function handleClick() {
+      if (deleteImages && stickerHoverId > 0)
+        // index+1 instead of just index since we need to ignore the first inset bounding box in the list
+        setImgStickers((prev) => [...prev.slice(0, stickerHoverId), ...prev.slice(stickerHoverId + 1)]);
+      setStickerHoverId(0);
+    }
+
+    window.addEventListener('click', handleClick);
+
+    return () => {
+      window.removeEventListener('click', handleClick);
+    };
+  });
+
+  // generate background elements
   const rayElements = Array(wavenumber)
     .fill(':)')
     .map((_, i) => (
@@ -71,14 +130,211 @@ export default function App() {
       </div>
     ));
 
+  // convert percentage units to pixels (for snapping comparison)
+  function convertToPx(val: string, containerLength: number) {
+    return val[val.length - 1] === '%' ? (Number(val.slice(0, -1)) / 100) * containerLength : Number(val.slice(0, -2));
+  }
+
+  const posToEdges = useCallback((sticker: Rect, contSize: { width: number; height: number }) => {
+    const { width: contWidth, height: contHeight } = contSize;
+
+    const topEdge =
+      'top' in sticker
+        ? convertToPx(sticker.top, contHeight)
+        : contHeight - (convertToPx(sticker.bottom, contHeight) + sticker.height);
+    const bottomEdge =
+      'bottom' in sticker
+        ? convertToPx(sticker.bottom, contHeight)
+        : contHeight - (convertToPx(sticker.top, contHeight) + sticker.height);
+    const leftEdge =
+      'left' in sticker
+        ? convertToPx(sticker.left, contHeight)
+        : contWidth - (convertToPx(sticker.right, contWidth) + sticker.width);
+    const rightEdge =
+      'right' in sticker
+        ? convertToPx(sticker.right, contWidth)
+        : contWidth - (convertToPx(sticker.left, contWidth) + sticker.width);
+
+    return { top: topEdge, bottom: bottomEdge, left: leftEdge, right: rightEdge };
+  }, []);
+
+  // checks every edge of every image to see if any snapping can occur
+  const checkSnapping = useCallback(
+    (currSticker: Rect): SnapPosition => {
+      const { width: sWidth, height: sHeight } = currSticker;
+      const contSize =
+        stickerContRef && stickerContRef.current
+          ? stickerContRef.current.getBoundingClientRect()
+          : { width: window.innerWidth, height: window.innerHeight - FOOTER_HEIGHT };
+
+      const { width: contWidth, height: contHeight } = contSize;
+
+      const currPosition = posToEdges(currSticker, contSize);
+
+      const currRelPosition: AllPos = {
+        top: (currPosition.top / contHeight) * 100,
+        bottom: (currPosition.bottom / contHeight) * 100,
+        left: (currPosition.left / contWidth) * 100,
+        right: (currPosition.right / contWidth) * 100,
+      };
+
+      const result: SnapPosition = {
+        snap: false,
+        newPosition: { ...currRelPosition },
+        borders: [],
+      };
+
+      const closestSnaps: AllPos = {
+        top: Infinity,
+        bottom: Infinity,
+        left: Infinity,
+        right: Infinity,
+      };
+
+      function updateSnap(cEdge: 'top' | 'bottom' | 'left' | 'right', cPos: AllPos, ePos: AllPos, contSize: number) {
+        const BORDER_SIZE = 16;
+
+        let opp: 'top' | 'bottom' | 'left' | 'right';
+        let oppOffset: number; // what to offset the edge by to get the opposite edge's position
+
+        switch (cEdge) {
+          case 'top':
+            opp = 'bottom';
+            oppOffset = sHeight;
+            break;
+          case 'bottom':
+            opp = 'top';
+            oppOffset = -sHeight;
+            break;
+          case 'left':
+            opp = 'right';
+            oppOffset = sWidth;
+            break;
+          case 'right':
+            opp = 'left';
+            oppOffset = -sWidth;
+            break;
+        }
+
+        // check if the same edges on both the other sticker and this sticker match (snapping parallel)
+        if (
+          Math.abs(cPos[cEdge] - ePos[cEdge]) < 16 &&
+          Math.abs(cPos[cEdge] - ePos[cEdge]) < Math.abs(cPos[cEdge] - closestSnaps[cEdge])
+        ) {
+          closestSnaps[cEdge] = ePos[cEdge];
+          closestSnaps[opp] = contSize - ePos[cEdge] + oppOffset;
+          result.snap = true;
+
+          // snap positions (whether its top, left, right, or bottom) relative to the TL corner
+          // (i would have just used cEdge as a dynamic key... but typescript didn't like that)
+          const snapRelToTop = cEdge === 'top' ? closestSnaps.top : contHeight - closestSnaps.bottom - BORDER_SIZE;
+          const snapRelToLeft = cEdge === 'left' ? closestSnaps.left : contWidth - closestSnaps.right - BORDER_SIZE;
+
+          result.borders.push({
+            top: cEdge === 'top' || cEdge === 'bottom' ? snapRelToTop : Math.min(cPos.top, ePos.top),
+            left: cEdge === 'left' || cEdge === 'right' ? snapRelToLeft : Math.min(cPos.left, ePos.left),
+            width:
+              cEdge === 'left' || cEdge === 'right'
+                ? BORDER_SIZE
+                : contWidth -
+                  Math.min(closestSnaps.right, cPos.right, ePos.right) -
+                  Math.min(closestSnaps.left, cPos.left, ePos.left),
+            height:
+              cEdge === 'top' || cEdge === 'bottom'
+                ? BORDER_SIZE
+                : contHeight -
+                  Math.min(closestSnaps.bottom, cPos.bottom, ePos.bottom) -
+                  Math.min(closestSnaps.top, cPos.top, ePos.top),
+            dir: opp,
+          });
+        }
+
+        // check if opposite edges from the sticker and the other one match (snapping adjacently)
+        if (
+          Math.abs(cPos[cEdge] - (contSize - ePos[opp])) < 16 &&
+          Math.abs(cPos[cEdge] - (contSize - ePos[opp])) < Math.abs(cPos[cEdge] - (contSize - closestSnaps[opp]))
+        ) {
+          const SNAP_OFFSET = 8; // used for gaps between adjacent stickers : )
+
+          closestSnaps[opp] = ePos[opp] - Math.abs(oppOffset) - SNAP_OFFSET;
+          closestSnaps[cEdge] = contSize - ePos[opp] + SNAP_OFFSET;
+          result.snap = true;
+
+          const snapRelToTop = cEdge === 'top' ? closestSnaps.top - BORDER_SIZE : contHeight - closestSnaps.bottom;
+          const snapRelToLeft = cEdge === 'left' ? closestSnaps.left - BORDER_SIZE : contWidth - closestSnaps.right;
+
+          result.borders.push({
+            top: cEdge === 'top' || cEdge === 'bottom' ? snapRelToTop : Math.min(cPos.top, ePos.top),
+            left: cEdge === 'left' || cEdge === 'right' ? snapRelToLeft : Math.min(cPos.left, ePos.left),
+            width:
+              cEdge === 'left' || cEdge === 'right'
+                ? BORDER_SIZE
+                : contWidth - Math.min(cPos.right, ePos.right) - Math.min(cPos.left, ePos.left),
+            height:
+              cEdge === 'top' || cEdge === 'bottom'
+                ? BORDER_SIZE
+                : contHeight - Math.min(cPos.bottom, ePos.bottom) - Math.min(cPos.top, ePos.top),
+            dir: cEdge,
+          });
+        }
+      }
+
+      for (const sticker of imgStickers) {
+        const sPosition = posToEdges(sticker.rect, contSize);
+
+        updateSnap('top', currPosition, sPosition, contHeight);
+        updateSnap('bottom', currPosition, sPosition, contHeight);
+        updateSnap('left', currPosition, sPosition, contWidth);
+        updateSnap('right', currPosition, sPosition, contWidth);
+      }
+
+      const relSnapTop = (closestSnaps.top / contHeight) * 100;
+      const relSnapBottom = (closestSnaps.bottom / contHeight) * 100;
+      const relSnapLeft = (closestSnaps.left / contWidth) * 100;
+      const relSnapRight = (closestSnaps.right / contWidth) * 100;
+
+      // console.log(currRelPosition, { relSnapTop, relSnapBottom, relSnapLeft, relSnapRight });
+
+      result.newPosition = {
+        top: relSnapTop === Infinity ? currRelPosition.top : relSnapTop,
+        bottom: relSnapBottom === Infinity ? currRelPosition.bottom : relSnapBottom,
+        left: relSnapLeft === Infinity ? currRelPosition.left : relSnapLeft,
+        right: relSnapRight === Infinity ? currRelPosition.right : relSnapRight,
+      };
+
+      return result;
+    },
+    [imgStickers, posToEdges],
+  );
+
+  useEffect(() => {
+    const contSize = { width: window.innerWidth, height: window.innerHeight - FOOTER_HEIGHT };
+    function checkStickerHover(rect: Rect, stickerInd: number) {
+      const { width, height } = contSize;
+      const { top, left, bottom, right } = posToEdges(rect, contSize);
+
+      const isHovering =
+        left < position.x &&
+        position.x < width - right && // make positions relative to top-left corner
+        top < position.y &&
+        position.y < height - bottom;
+
+      if (isHovering) setStickerHoverId(stickerInd);
+    }
+
+    // TODO: debounce?
+    for (let i = 0; i < imgStickers.length; i++) {
+      checkStickerHover(imgStickers[i].rect, i);
+    }
+  }, [imgStickers, posToEdges, position.x, position.y, stickerHoverId]);
   return (
     <>
       <div
         id="body"
-        className={`${currUser === 'jerry' && 'bg-linear-180! from-yellow-200! to-orange-400!'} ${isVFXSimple && 'after:invisible before:animate-[scanning_linear_3s_infinite]!'}`}
+        className={`flex flex-col ${currUser === 'jerry' && 'bg-linear-180! from-yellow-200! to-orange-400!'} ${isVFXSimple && 'after:invisible before:animate-[scanning_linear_3s_infinite]!'}`}
       >
         <MousePosition value={position}>
-          <div className="relative w-screen h-screen overflow-clip">
+          <div className="relative w-screen grow overflow-clip">
             {currUser === 'cc' ? (
               <>
                 <div className="" id="bg-elements" aria-hidden>
@@ -88,7 +344,7 @@ export default function App() {
                   <img
                     src={bigStar}
                     role="none"
-                    className="absolute -left-56 -bottom-60 w-5xl opacity-10 mix-blend-plus-lighter -rotate-25 animate-wobble"
+                    className="absolute -left-56 -bottom-90 w-5xl opacity-10 mix-blend-plus-lighter -rotate-25 animate-wobble"
                   />
                   <img
                     src={bigStar}
@@ -110,15 +366,25 @@ export default function App() {
                   </div>
                   <div className="absolute w-full h-full -top-150 -right-120">
                     <div className="absolute w-full h-full scale-125 top-16 right-40">{rayElements}</div>
-                    {waveElements}
+                    <div className="absolute w-full h-full right-36 top-12">{waveElements}</div>
                   </div>
+                </div>
+                <div ref={stickerContRef} id="sticker-imgs" className="absolute w-full h-full">
+                  <AnimatePresence>
+                    {/* ignore the first image (just the box around the desktop) */}
+                    {imgStickers.map(
+                      (sImg, i) =>
+                        i > 0 && <DesktopSticker sImg={sImg} deletable={deleteImages} hover={stickerHoverId === i} />,
+                    )}
+                  </AnimatePresence>
+                  <DeleteCursor deletable={deleteImages} />
                 </div>
                 <div
                   id="center-logo"
-                  className="absolute flex flex-col items-center gap-8 -translate-x-1/2 -translate-y-1/2 left-1/2 top-19/40 w-200 h-128"
+                  className="absolute flex flex-col items-center gap-8 -translate-x-1/2 -translate-y-1/2 left-1/2 top-1/2 w-200 h-128"
                 >
                   <div id="logo" className="relative">
-                    <img src={logoBubble} className="w-full pt-5.5 pl-6 scale-113 opacity-70" role="none" />
+                    <img src={logoBubble} className="w-full pt-5.5 pl-5 scale-113 opacity-90" role="none" />
                     <img src={starCurve} className="absolute top-18 left-29 w-142" role="none" />
                     <div className="">
                       <img
@@ -135,7 +401,7 @@ export default function App() {
                       <div className="absolute flex flex-row top-26 -left-57 text-[12rem] font-pixel mix-blend-hard-light">
                         {'birthday!'.split('').map((letter) => (
                           <div className="relative -mr-5.25" key={letter}>
-                            <motion.h2 className="birthday-shadow">{letter}</motion.h2>
+                            <h2 className="birthday-shadow">{letter}</h2>
                             <h2 data-text={letter} className="birthday-letter">
                               {letter}
                             </h2>
@@ -146,18 +412,19 @@ export default function App() {
                   </div>
                   <Countdown />
                 </div>
-                <div id="sticker-imgs" className="absolute w-full h-full">
-                  {/* <motion.div layout layoutId="img-sticker" className="w-60 h-60"></motion.div> */}
-                </div>
                 <MusicPlayer className="absolute h-72 top-9 left-9 w-2xl" />
+                <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start gap-8 isolate w-lg h-128 top-12 right-12">
                 <div className="absolute flex flex-col flex-wrap-reverse items-start justify-start gap-8 w-lg h-128 top-12 right-12">
                   <BirthdAI />
                   <Gallery />
+                  <Gallery
+                    addImgSticker={(imgSticker: StickerImageRect) => setImgStickers((prev) => [...prev, imgSticker])}
+                    stickerCont={stickerContRef}
+                    checkStickerSnap={checkSnapping}
+                  />
                 </div>
-                <div id="sticker-drag"></div>
               </>
             ) : (
-              // TODO: create jerry's desktop (insanely low effort and animation spam)
               <div className="flex items-center justify-center w-full h-full">
                 <div className="absolute rounded-full bg-radial from-yellow-200 to-orange-500 blur-2xl animate-[ping_5s_linear_alternate_infinite] w-lg aspect-square" />
                 <img src={jerry} className="w-30% h-30% animate-[spin_60s_linear_infinite]" alt="" />
@@ -174,28 +441,16 @@ export default function App() {
           </div>
         </MousePosition>
         <footer
-          className={`absolute bottom-0 flex flex-row w-full h-20 gap-2 p-2 px-4 z-9 ${currUser == 'cc' ? 'bg-medium' : 'bg-amber-700'}`}
+          className={`bottom-0 flex flex-row w-full h-20 gap-2 p-2 px-4 z-9 ${currUser == 'cc' ? 'bg-medium' : 'bg-amber-700'}`}
         >
-          <button
-            onClick={() => setShowOSMenu((prev) => !prev)}
-            className="flex items-center justify-center h-full p-2 mr-12 rounded-full aspect-square overflow-clip desktop-item"
-          >
-            <img
-              src={bdayOS}
-              className={`${currUser === 'jerry' && 'hue-rotate-220 saturate-200'}`}
-              alt="OS Icon for "
-            />
-          </button>
-          <AnimatePresence>
-            {showOSMenu && (
-              <OSMenu
-                currUser={currUser}
-                isVFXSimple={isVFXSimple}
-                toggleVFX={() => setIsVFXSimple((prev) => !prev)}
-                toggleSignIn={() => setShowSignIn((prev) => !prev)}
-              />
-            )}
-          </AnimatePresence>
+          <OSMenu
+            currUser={currUser}
+            isVFXSimple={isVFXSimple}
+            deleteImages={deleteImages}
+            toggleDelete={() => setDeleteImages((prev) => !prev)}
+            toggleVFX={() => setIsVFXSimple((prev) => !prev)}
+            toggleSignIn={() => setShowSignIn((prev) => !prev)}
+          />
         </footer>
       </div>
       <LoginScreen
