@@ -17,7 +17,7 @@ export default function Button({ className, onClick, toggled, disabled = false, 
   const buttonRef = useRef<HTMLButtonElement>(null);
 
   const buttonStyles = clsx({
-    'relative bg-cyan-100/80 rounded-xl flex items-center justify-center': true,
+    'relative bg-cyan-100/80 rounded-xl flex items-center justify-center hover:z-20': true,
     'cursor-pointer': !disabled,
     'cursor-wait ': disabled,
     'toggle-btn': toggled !== undefined,

@@ -16,6 +16,7 @@ export default function DeleteCursor({ hover }: props) {
       rotate: 0,
       translateX: 0,
       translateY: 0,
+      transition: { type: 'spring', damping: 10, stiffness: 400 },
     },
     hover: {
       rotate: '-20deg',

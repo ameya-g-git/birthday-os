@@ -5,6 +5,8 @@ import { MousePosition } from '../context/MousePosition';
 import { useKeyPress } from '../hooks/useKeyPress';
 import type { Rect, SnapPosition, StickerImageRect, stickerPosition } from '../types/StickerImageRect';
 
+import dragArrow from '/assets/img/gallery/dragarrow.svg';
+
 interface StickerImageProps {
   src: string;
   name: string;
@@ -32,6 +34,9 @@ export default function StickerImage({
   checkSnapping,
 }: StickerImageProps) {
   const [isDragging, setIsDragging] = useState(false);
+  const [firstDrag, setFirstDrag] = useState(false);
+
+  if (isDragging && !firstDrag) setFirstDrag(true);
 
   // used so that while sticker is exiting (not being placed), the user can't still put it down during the animation
   const [isStickerExiting, setIsStickerExiting] = useState(false);
@@ -145,6 +150,18 @@ export default function StickerImage({
 
   return (
     <>
+      <AnimatePresence>
+        {!firstDrag && (
+          <motion.img
+            key="dragarrow"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.2, ease: 'easeOut' } }}
+            src={dragArrow}
+            className="absolute -translate-x-1/2 top-2 left-1/2"
+            alt=""
+          />
+        )}
+      </AnimatePresence>
       {!(isDragDistanceSmall() && isDragging) ? (
         <AnimatePresence custom={imgDirection} mode="popLayout">
           <motion.img
@@ -157,7 +174,7 @@ export default function StickerImage({
             animate="center"
             exit="end"
             src={src}
-            className={`${className} z-10 transition-[scale,box-shadow,background-color] hover:scale-105 hover:bg-light/30 object-contain w-auto h-full max-w-full max-h-full border-8 border-white shadow-lg cursor-pointer active:shadow-dark/25 active:shadow-xl shadow-dark/50`}
+            className={`${className} [user-drag:none] z-10 transition-[scale,box-shadow,background-color] hover:scale-105 user- hover:bg-light/30 object-contain w-auto h-full max-w-full max-h-full border-8 border-white shadow-lg cursor-pointer active:shadow-dark/25 active:shadow-xl shadow-dark/50`}
             onMouseDown={(e) => {
               const { top, left, width, height } = e.currentTarget.getBoundingClientRect();
 

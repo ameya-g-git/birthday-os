@@ -46,13 +46,14 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, currUser, isVFXSimple, deleteIma
 
   return (
     <>
-      <div className="border-r-3 mask-y-from-60% mask-y-to-100% mr-4 border-light/25">
+      <div className="flex flex-row">
         <button
           onClick={() => setShowOSMenu((prev) => !prev)}
           className="flex items-center justify-center h-full p-2 mr-12 rounded-full aspect-square overflow-clip desktop-item"
         >
           <img src={bdayOS} className={`${currUser === 'jerry' && 'hue-rotate-220 saturate-200'}`} alt="OS Icon for " />
         </button>
+        <div className=" border-r-3 h-full mr-4 border-light/25 mask-y-from-60% mask-y-to-100%" />
       </div>
       <AnimatePresence>
         {showOSMenu && (
@@ -123,7 +124,7 @@ const OSMenu = memo(({ toggleSignIn, toggleVFX, currUser, isVFXSimple, deleteIma
                 title="delete images"
               >
                 <AnimatePresence>
-                  {hoverIndex === 2 && buttonLabelElement('delete images', deleteImages)}
+                  {hoverIndex === 2 && buttonLabelElement('delete stickers', deleteImages)}
                 </AnimatePresence>
 
                 <Button

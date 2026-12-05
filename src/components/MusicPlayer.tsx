@@ -12,6 +12,7 @@ import shuffle from '/assets/img/music-player/shuffle.svg';
 import loop from '/assets/img/music-player/loop.svg';
 import loading from '/assets/img/music-player/loading.svg';
 import search from '/assets/img/music-player/search.svg';
+import link from '/assets/img/music-player/link.svg';
 
 import Button from './Button';
 import { useMusicPlayer } from '../hooks/useMusicPlayer';
@@ -358,7 +359,7 @@ export default function MusicPlayer({ className }: props) {
             {/* 
             MARK: song info
           */}
-            <div ref={titleBoxRef} className="flex flex-col justify-between h-full py-2 grow text-medium">
+            <div ref={titleBoxRef} className="relative flex flex-col justify-between h-full py-2 grow text-medium">
               <AnimatePresence mode="popLayout">
                 {isLoading && (
                   <motion.div
@@ -439,11 +440,7 @@ export default function MusicPlayer({ className }: props) {
                 {/* 
                 MARK: buttons
               */}
-                <div
-                  // initial={{ scale: 1 }}
-                  // animate={isLoading ? { scale: 0.9 } : 'initial'}
-                  className={`flex flex-row gap-1 h-16 *:h-full`}
-                >
+                <div className={`flex flex-row gap-1 h-16 *:h-full`}>
                   {
                     <Button
                       disabled={isLoading}
@@ -537,7 +534,7 @@ export default function MusicPlayer({ className }: props) {
           >
             <motion.div
               variants={playlistElemVariants}
-              className="flex flex-col w-full h-full snap-y *:snap-start overflow-scroll overflow-x-clip rounded-3xl mask-y-from-95% mask-y-to-100%"
+              className="flex flex-col w-full h-full mb-8 snap-y *:snap-start overflow-scroll overflow-x-clip rounded-3xl mask-y-from-95% mask-y-to-100%"
             >
               {playlistVideos
                 .filter((pv) =>
@@ -586,23 +583,30 @@ export default function MusicPlayer({ className }: props) {
                 ))}
             </motion.div>
             <motion.div
-              layout
               variants={playlistElemVariants}
-              style={{ borderRadius: '999px' }}
-              className="absolute flex flex-row h-12 p-2.5 text-2xl text-dark font-pixel bubble backdrop-blur-xl bg-cyan-100/20 -bottom-16 left-0"
+              className="absolute flex flex-row justify-between w-full gap-2 -translate-x-4 flex-nowrap"
             >
-              <motion.img layout="position" src={search} className="object-fill h-full aspect-square" alt="" />
-              <motion.input
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                type="text"
-                onChange={(e) => setSearchQuery(e.target.value)}
-                value={searchQuery}
-                className="w-72 ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden text-medium!"
-                placeholder="search for a song/artist!"
-              />
+              <div className="flex rounded-full flex-row grow h-12 p-2.5 text-2xl text-dark font-pixel bubble backdrop-blur-xl bg-cyan-100/20">
+                <motion.img src={search} className="object-fill h-full aspect-square" alt="" />
+                <motion.input
+                  layout
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  type="text"
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  value={searchQuery}
+                  className="w-full ml-2 h-full pl-2 pt-0.5 rounded-full overflow-hidden text-medium!"
+                  placeholder="search for a song/artist!"
+                />
+              </div>
+              <Button
+                className="rounded-full! flex items-center justify-center h-12 p-1 aspect-square"
+                title="open the playlist in a new tab!"
+                onClick={() => open('https://music.youtube.com/playlist?list=PLEYkUf4cDkyQ', '_blank')}
+              >
+                <img src={link} className="" alt="" />
+              </Button>
             </motion.div>
           </motion.div>
         )}

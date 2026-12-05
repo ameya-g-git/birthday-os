@@ -29,12 +29,13 @@ import Gallery from './components/Gallery';
 import LoginScreen from './components/LoginScreen';
 import DesktopSticker from './components/DesktopSticker';
 import DeleteCursor from './components/DeleteCursor';
-import { AnimatePresence } from 'motion/react';
 
 export default function App() {
   const FOOTER_HEIGHT = 80; // footer is 80px tall
   const SNAP_INSET = 20; // the inset of the snappable area around the screen
-  const wavenumber = 20; // heh
+  const BDAY_DATE = new Date(2026, 10, 16, 0, 0, 0);
+  const WAVENUMBER = 20; // heh
+
   const position = useMousePosition();
 
   const [topWindowId, setTopWindowId] = useState<'bday' | 'photo'>('bday');
@@ -43,8 +44,16 @@ export default function App() {
   const [isVFXSimple, setIsVFXSimple] = useState(true);
   const [deleteImages, setDeleteImages] = useState(false);
   const [stickerHoverId, setStickerHoverId] = useState<number>(-1);
+  const [currTime, setCurrTime] = useState<Date>(new Date());
+  const [openLetter, setOpenLetter] = useState(false);
 
   const stickerContRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => setCurrTime(new Date()), 250);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // this is just an inset rectangle around the screen area
   const [imgStickers, setImgStickers] = useState<StickerImageRect[]>([
@@ -59,6 +68,8 @@ export default function App() {
     },
   ]);
 
+  // TODO: birthday letter during lunch break tomorrow and that's IT
+
   // deal with stickers in localforage
   useEffect(() => {
     // localforage.removeItem('ccbirthday-stickers');
@@ -69,6 +80,7 @@ export default function App() {
     });
   }, []);
 
+  // update localforage when stickers change
   useEffect(() => {
     localforage.setItem('ccbirthday-stickers', imgStickers);
   }, [imgStickers]);
@@ -90,14 +102,14 @@ export default function App() {
   });
 
   // generate background elements
-  const rayElements = Array(wavenumber)
+  const rayElements = Array(WAVENUMBER)
     .fill(':)')
     .map((_, i) => (
       <div
         className="absolute right-96 rotate-(--rotate-ray) animate-[spin_120s_linear_reverse_infinite]"
         style={
           {
-            '--rotate-ray': `${(360 / wavenumber) * i}deg`,
+            '--rotate-ray': `${(360 / WAVENUMBER) * i}deg`,
           } as CSSProperties
         }
       >
@@ -105,14 +117,14 @@ export default function App() {
       </div>
     ));
 
-  const waveElements = Array(wavenumber)
+  const waveElements = Array(WAVENUMBER)
     .fill(':)')
     .map((_, i) => (
       <div
         className={`absolute top-50 right-200 animate-[spin_90s_linear_infinite] rotate-(--rotate-wave)`}
         style={
           {
-            '--rotate-wave': `${(360 / wavenumber) * i}deg`,
+            '--rotate-wave': `${(360 / WAVENUMBER) * i}deg`,
           } as CSSProperties
         }
       >
@@ -373,7 +385,7 @@ export default function App() {
                     {/* ignore the first image (just the box around the desktop) */}
                     {imgStickers.map(
                       (sImg, i) =>
-                        i >= 0 && (
+                        i > 0 && (
                           <DesktopSticker
                             key={`img-sticker-${i}`}
                             sImg={sImg}
@@ -414,6 +426,28 @@ export default function App() {
                           </div>
                         ))}
                       </div>
+                      {BDAY_DATE.getTime() - currTime.getTime() <= 0 && (
+                        <>
+                          <motion.div
+                            initial={{ scale: 1.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1, transition: { delay: 0.5 } }}
+                            className="absolute font-[Comic_Sans_MS] text-orange-950 text-4xl flex items-center justify-center w-60 h-12 bg-[#FBDD96] inset-shadow-[4px_-4px_24px_darkorange]/50 top-20 left-4"
+                          >
+                            <span className="scale-x-200">is :)</span>
+                          </motion.div>
+                          <motion.div
+                            initial={{ scale: 1.5, opacity: 0 }}
+                            animate={{ scale: 1, opacity: 1, transition: { delay: 1 } }}
+                            className="absolute font-[Comic_Sans_MS] text-orange-950 text-4xl flex items-center justify-start pl-14 w-60 h-14 bg-[#FBDD96] inset-shadow-[4px_-4px_24px_darkorange]/50 top-72 left-48"
+                          >
+                            <span className="scale-x-150">today</span>
+                            <img src={cake} alt="" className="absolute w-8 right-8" />
+                          </motion.div>
+                          <div className="absolute left-0 w-16 h-4 origin-left shadow-md opacity-0 shadow-dark/10 animate-size -rotate-24 top-20 bg-light/50 inset-shadow-sm inset-shadow-white" />
+                          <div className="absolute w-20 h-4 origin-left shadow-md opacity-0 shadow-dark/10 animate-size left-48 -rotate-22 top-32 bg-light/50 inset-shadow-sm inset-shadow-white" />
+                          <div className="absolute h-4 origin-left shadow-md opacity-0 shadow-dark/10 animate-size w-30 left-60 top-70 bg-light/50 inset-shadow-sm inset-shadow-white" />
+                        </>
+                      )}
                     </div>
                   </div>
                   <Countdown />

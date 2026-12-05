@@ -2,12 +2,13 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 
 import DesktopIcon from './DesktopIcon';
 import Button from './Button';
+import StickerImage from './StickerImage';
+import type { StickerImageRect, SnapPosition, Rect } from '../types/StickerImageRect';
 
 import arrow from '/assets/img/gallery/arrow.svg';
 import sticker from '/assets/img/gallery/sticker.svg';
 import gallery from '/assets/img/gallery/gallery.png';
-import StickerImage from './StickerImage';
-import type { StickerImageRect, SnapPosition, Rect } from '../types/StickerImageRect';
+import photos from '../gallery-jsons/photos_public.json';
 
 interface SortCriteria {
   on: 'date' | 'name';
@@ -23,14 +24,12 @@ interface props {
 }
 
 export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, className, moveToTop }: props) {
-  const imagePaths = useMemo(() => {
-    let imgs = Object.keys(import.meta.glob('/public/assets/gallery/hidden/*.webp'));
-    if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.webp'));
-    return imgs;
-  }, []);
+  const imagePaths = photos.map((p) => p.name);
+  const imageCaptions = photos.map((p) => p.caption);
 
   const miniImages = useMemo(() => {
     let imgs = Object.keys(import.meta.glob('/public/assets/gallery/mini/*.webp'));
+    // TODO
     if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/IDK/*.webp'));
     return imgs;
   }, []);
@@ -73,7 +72,7 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
         Number(fileDate.slice(4, 6)) - 1, // month
         Number(fileDate.slice(6, 8)), // day
         Number(fileDate.slice(9, 11)), // hour
-        Number(fileDate.slice(11, 13)), // minute}
+        Number(fileDate.slice(11, 13)), // minute
       ),
       imgName: fileName,
     };
@@ -110,6 +109,7 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
 
   const imgSrc =
     currIndex < imagePaths.length ? getSortedImagePaths(sortCriteria)[currIndex] : '20261027-2139_stickers!!';
+
   const { imgDate, imgName } = splitFileNameFromPath(imgSrc);
   const stickerContSize =
     stickerCont && stickerCont.current
@@ -119,6 +119,10 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
         }
       : { width: window.innerWidth, height: window.innerHeight - FOOTER_HEIGHT };
   // subtracting the current height of footer on my end, jank but it is what it is
+
+  function nameToPath(name: string) {
+    return `/public/assets/gallery/hidden/${name}`;
+  }
 
   return (
     <DesktopIcon
@@ -182,11 +186,11 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
             >
               <img src={arrow} alt="previous image" className="w-3/5 -scale-x-100" />
             </Button>
-            <div className="flex flex-col items-center justify-center h-full gap-2 grow">
+            <article className="flex flex-col items-center justify-center h-full gap-2 grow">
               {currIndex < imagePaths.length ? (
                 <StickerImage
                   scaleFactor={1.35}
-                  src={imgSrc}
+                  src={nameToPath(imgSrc)}
                   name={imgName}
                   imgDirection={imgDirection}
                   setImgDirection={setImgDirection}
@@ -211,8 +215,8 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
                   ))}
                 </div>
               )}
-              <caption className="italic text-dark/60">test caption</caption>
-            </div>
+              <caption className="italic text-dark/60">{imageCaptions[currIndex]}</caption>
+            </article>
             <Button
               onClick={() => {
                 setImgDirection('right');
@@ -247,11 +251,11 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
                 className="w-auto h-full px-2 py-3 transition-colors cursor-pointer shrink-0 from:transparent hover:from-cyan-50 to-transparent bg-radial rounded-2xl img-thumbnail"
               >
                 <div
-                  style={{ '--img-src': `url("${src}")` } as CSSProperties}
+                  style={{ '--img-src': `url("${nameToPath(src)}")` } as CSSProperties}
                   className="flex items-center justify-center w-full h-full"
                 >
                   <img
-                    src={src}
+                    src={nameToPath(src)}
                     className="object-contain max-h-full max-w-full w-auto h-auto hover shadow-[0px_3px_4px_var(--dark)]/50"
                   />
                 </div>
