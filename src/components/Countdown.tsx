@@ -3,7 +3,7 @@ import { motion } from 'motion/react';
 import clsx from 'clsx';
 
 export default function Countdown() {
-  const BIRTHDAY_YIPPEE = new Date(2026, 10, 16, 0, 0, 0);
+  const BIRTHDAY_YIPPEE = new Date(2027, 2, 28, 0, 0, 0);
 
   const SECOND = 1000; // milliseconds
   const MINUTE = 60 * SECOND;
