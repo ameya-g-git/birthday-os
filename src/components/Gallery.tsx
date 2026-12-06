@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 
 import DesktopIcon from './DesktopIcon';
 import Button from './Button';
@@ -6,9 +6,7 @@ import StickerImage from './StickerImage';
 import type { StickerImageRect, SnapPosition, Rect } from '../types/StickerImageRect';
 
 import arrow from '/assets/img/gallery/arrow.svg';
-import sticker from '/assets/img/gallery/sticker.svg';
 import gallery from '/assets/img/gallery/gallery.png';
-import photos from '../gallery-jsons/photos_public.json';
 
 interface SortCriteria {
   on: 'date' | 'name';
@@ -24,15 +22,7 @@ interface props {
 }
 
 export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, className, moveToTop }: props) {
-  const imagePaths = photos.map((p) => p.name);
-  const imageCaptions = photos.map((p) => p.caption);
-
-  const miniImages = useMemo(() => {
-    let imgs = Object.keys(import.meta.glob('/public/assets/gallery/mini/*.webp'));
-    // TODO
-    if (imgs.length === 0) imgs = Object.keys(import.meta.glob('/public/assets/gallery/IDK/*.webp'));
-    return imgs;
-  }, []);
+  const imagePaths = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.webp'));
 
   const FOOTER_HEIGHT = 80;
 
@@ -120,10 +110,6 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
       : { width: window.innerWidth, height: window.innerHeight - FOOTER_HEIGHT };
   // subtracting the current height of footer on my end, jank but it is what it is
 
-  function nameToPath(name: string) {
-    return `/public/assets/gallery/hidden/${name}`;
-  }
-
   return (
     <DesktopIcon
       windowTopPercent={30}
@@ -178,50 +164,28 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
             <Button
               onClick={() => {
                 setImgDirection('left');
-                // below, this would typically jump to imagePaths.length - 1.
-                // however, since the sticker pack exists, we shift this forward by 1
-                setCurrIndex((prev) => (prev > 0 ? prev - 1 : imagePaths.length));
+                setCurrIndex((prev) => (prev > 0 ? prev - 1 : imagePaths.length - 1));
               }}
               className="w-16 h-16 shrink-0"
             >
               <img src={arrow} alt="previous image" className="w-3/5 -scale-x-100" />
             </Button>
-            <article className="flex flex-col items-center justify-center h-full gap-2 grow">
-              {currIndex < imagePaths.length ? (
-                <StickerImage
-                  scaleFactor={1.35}
-                  src={nameToPath(imgSrc)}
-                  name={imgName}
-                  imgDirection={imgDirection}
-                  setImgDirection={setImgDirection}
-                  stickerContSize={stickerContSize}
-                  addImgSticker={addImgSticker}
-                  checkSnapping={checkStickerSnap}
-                />
-              ) : (
-                <div className="flex flex-row flex-wrap justify-between px-10">
-                  {miniImages.map((src) => (
-                    <StickerImage
-                      className="w-auto! h-16! border-none! shadow-none!"
-                      scaleFactor={3}
-                      src={src}
-                      name={splitFileNameFromPath(src).imgName}
-                      imgDirection={imgDirection}
-                      setImgDirection={setImgDirection}
-                      addImgSticker={addImgSticker}
-                      stickerContSize={stickerContSize}
-                      checkSnapping={checkStickerSnap}
-                    />
-                  ))}
-                </div>
-              )}
-              <caption className="italic text-dark/60">{imageCaptions[currIndex]}</caption>
+            <article className="flex items-center justify-center h-full p-4 grow">
+              <StickerImage
+                scaleFactor={1.35}
+                src={imgSrc}
+                name={imgName}
+                imgDirection={imgDirection}
+                setImgDirection={setImgDirection}
+                stickerContSize={stickerContSize}
+                addImgSticker={addImgSticker}
+                checkSnapping={checkStickerSnap}
+              />
             </article>
             <Button
               onClick={() => {
                 setImgDirection('right');
-                // ditto (for the sticker pack) but in the other direction
-                setCurrIndex((prev) => (prev < imagePaths.length ? prev + 1 : 0));
+                setCurrIndex((prev) => (prev < imagePaths.length - 1 ? prev + 1 : 0));
               }}
               className="w-16 h-16 shrink-0"
             >
@@ -251,28 +215,16 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
                 className="w-auto h-full px-2 py-3 transition-colors cursor-pointer shrink-0 from:transparent hover:from-cyan-50 to-transparent bg-radial rounded-2xl img-thumbnail"
               >
                 <div
-                  style={{ '--img-src': `url("${nameToPath(src)}")` } as CSSProperties}
+                  style={{ '--img-src': `url("${src}")` } as CSSProperties}
                   className="flex items-center justify-center w-full h-full"
                 >
                   <img
-                    src={nameToPath(src)}
+                    src={src}
                     className="object-contain max-h-full max-w-full w-auto h-auto hover shadow-[0px_3px_4px_var(--dark)]/50"
                   />
                 </div>
               </button>
             ))}
-            <div id={`img-btn-${imagePaths.length}`} className="h-full p-2 aspect-square shrink-0">
-              <Button
-                onClick={() => {
-                  setImgDirection('right');
-                  setCurrIndex(imagePaths.length);
-                }}
-                className="flex items-center justify-center w-full h-full p-2"
-                title="stickers!!! yay!!"
-              >
-                <img src={sticker} className="object-contain w-auto h-auto max-w-full max-h-full" alt="" />
-              </Button>
-            </div>
           </div>
         </div>
       </div>

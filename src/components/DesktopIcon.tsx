@@ -153,7 +153,7 @@ export default function DesktopIcon({
               </motion.button>
             )}
           </AnimatePresence>,
-          document.getElementById('icon-bar')!,
+          document.querySelector('footer')!,
         )}
     </>
   );

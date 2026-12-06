@@ -10,6 +10,7 @@ import sun from '/assets/img/bg/sun.png';
 import wave from '/assets/img/bg/radial_wave.png';
 import rays from '/assets/img/bg/radial_ray.png';
 import jerry from '/assets/img/chatbot/jerry.png';
+import cake from '/assets/img/bg/bdaycake.svg';
 
 import {
   isStickerImageRect,
@@ -29,6 +30,7 @@ import Gallery from './components/Gallery';
 import LoginScreen from './components/LoginScreen';
 import DesktopSticker from './components/DesktopSticker';
 import DeleteCursor from './components/DeleteCursor';
+import { AnimatePresence, motion } from 'motion/react';
 
 export default function App() {
   const FOOTER_HEIGHT = 80; // footer is 80px tall
@@ -45,7 +47,6 @@ export default function App() {
   const [deleteImages, setDeleteImages] = useState(false);
   const [stickerHoverId, setStickerHoverId] = useState<number>(-1);
   const [currTime, setCurrTime] = useState<Date>(new Date());
-  const [openLetter, setOpenLetter] = useState(false);
 
   const stickerContRef = useRef<HTMLDivElement>(null);
 

@@ -25,5 +25,6 @@ dist-ssr
 tailwind.config.js
 
 # Custom
-**/assets/gallery/*
+**/assets/gallery/hidden
+**/assets/gallery/mini
 **/public/bdayplaylist.png
