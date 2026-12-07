@@ -31,7 +31,6 @@ export default function BirthdAI({ className, moveToTop }: props) {
     updateMessage,
     sendMessage,
     addResponse,
-    setTyping,
     setChatbotState,
     addInfo,
     chatbotState: { msgChain, user, chatbot },

@@ -1,5 +1,6 @@
 import { useCallback, useReducer, type RefObject } from 'react';
 import type YouTube from 'react-youtube';
+import type { YTRef } from '../types/MusicPlayerTypes';
 
 interface PlaylistVideo {
   title: string;
@@ -30,7 +31,7 @@ interface MusicPlayerState {
     queue: string[];
     index: number;
   };
-  playerRef: RefObject<YouTube | null>;
+  playerRef: RefObject<YTRef | null>;
   playlistVideos: PlaylistVideo[];
 }
 
@@ -64,7 +65,7 @@ interface UpdateTimeAction extends Action {
 
 interface SetRefAction extends Action {
   type: 'SET_REF';
-  playerRef: RefObject<YouTube>;
+  playerRef: RefObject<YTRef>;
 }
 
 interface SetLoadingAction extends Action {
@@ -412,7 +413,7 @@ function playlistVideoReducer(state: MusicPlayerState, action: Action) {
   }
 }
 
-export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObject<YouTube | null>) {
+export function useMusicPlayer(initialVideos: PlaylistVideo[], playerRef: RefObject<YTRef | null>) {
   const [musicPlayerState, dispatch] = useReducer(playlistVideoReducer, {
     playerState: {
       isShuffleOn: false,

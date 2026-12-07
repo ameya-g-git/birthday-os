@@ -1,3 +1,5 @@
+import type YouTube from 'react-youtube';
+
 export interface YTItem {
   kind: string;
   etag: string;
@@ -9,6 +11,15 @@ export interface YTThumbnail {
     width: number;
     height: number;
   };
+}
+
+export interface YTRef extends YouTube {
+  getCurrentTime: () => number;
+  getDuration: () => number;
+  getPlayerState: () => -1 | 0 | 1 | 2 | 3 | 5;
+  seekTo: (time: number) => void;
+  pauseVideo: () => void;
+  playVideo: () => void;
 }
 
 export interface PlaylistItem extends YTItem {

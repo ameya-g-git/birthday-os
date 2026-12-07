@@ -17,7 +17,7 @@ import link from '/assets/img/music-player/link.svg';
 import Button from './Button';
 import { useMusicPlayer } from '../hooks/useMusicPlayer';
 import { useClickOutside } from '../hooks/useClickOutside';
-import { type YTPlaylist, type PlaylistVideo, isPlaylistVideoList } from '../types/MusicPlayerTypes';
+import { type YTPlaylist, type PlaylistVideo, isPlaylistVideoList, type YTRef } from '../types/MusicPlayerTypes';
 
 interface props {
   className: string;
@@ -35,7 +35,7 @@ export default function MusicPlayer({ className }: props) {
 
   const titleBoxRef = useRef<HTMLDivElement>(null); // this and the ref below are used to determine if the song title should scroll based on width
   const titleTextRef = useRef<HTMLSpanElement>(null);
-  const playerRef = useRef<Youtube>(null);
+  const playerRef = useRef<YTRef>(null);
   const playlistRef = useRef<HTMLDivElement>(null);
 
   useClickOutside(playlistRef, () => {
