@@ -22,7 +22,7 @@ interface props {
 }
 
 export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, className, moveToTop }: props) {
-  const imagePaths = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.webp'));
+  const imagePaths = Object.keys(import.meta.glob('/assets/gallery/pub/*.webp'));
 
   const FOOTER_HEIGHT = 80;
 
