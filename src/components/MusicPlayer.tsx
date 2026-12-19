@@ -355,22 +355,22 @@ export default function MusicPlayer({ className }: props) {
               >
                 <img src={currSong.thumbnail.url} alt="" className="object-cover w-auto h-auto scale-102 min-h-4/3" />
               </motion.div>
+              {isLoading && (
+                <motion.div
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  exit={{ scale: 0 }}
+                  className="absolute flex items-center justify-center w-10 h-10 p-2 rounded-full bubble top-11 left-11"
+                >
+                  <img src={loading} className="opacity-50 animate-spin" alt="" />
+                </motion.div>
+              )}
             </AnimatePresence>
             {/* 
             MARK: song info
           */}
             <div ref={titleBoxRef} className="relative flex flex-col justify-between h-full py-2 grow text-medium">
               <AnimatePresence mode="popLayout">
-                {isLoading && (
-                  <motion.div
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    exit={{ scale: 0 }}
-                    className="absolute flex items-center justify-center w-10 h-10 p-2 rounded-full bubble left-11 top-11"
-                  >
-                    <img src={loading} className="opacity-50 animate-spin" alt="" />
-                  </motion.div>
-                )}
                 <motion.div
                   key={currSong.videoId + currSong.title}
                   initial={{ translateY: '-2rem', opacity: 0 }}
