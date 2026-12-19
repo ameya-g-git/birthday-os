@@ -22,7 +22,14 @@ interface props {
 }
 
 export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, className, moveToTop }: props) {
-  const imagePaths = Object.keys(import.meta.glob('/assets/gallery/pub/*.webp'));
+  // const imagePaths = Object.keys(import.meta.glob('/public/assets/gallery/pub/*.webp'));
+  const imagePaths = [
+    '/public/assets/gallery/pub/20261205-2018_jerry1.webp',
+    '/public/assets/gallery/pub/20261205-2019_jerry2.webp',
+    '/public/assets/gallery/pub/20261205-2020_jerry3.webp',
+    '/public/assets/gallery/pub/20261205-2021_jerry4.webp',
+    '/public/assets/gallery/pub/20261205-2022_jerry5.webp',
+  ];
 
   const FOOTER_HEIGHT = 80;
 
