@@ -10,7 +10,6 @@ import sun from '/assets/img/bg/sun.png';
 import wave from '/assets/img/bg/radial_wave.png';
 import rays from '/assets/img/bg/radial_ray.png';
 import jerry from '/assets/img/chatbot/jerry.png';
-import cake from '/assets/img/bg/bdaycake.svg';
 
 import {
   isStickerImageRect,
@@ -30,12 +29,11 @@ import Gallery from './components/Gallery';
 import LoginScreen from './components/LoginScreen';
 import DesktopSticker from './components/DesktopSticker';
 import DeleteCursor from './components/DeleteCursor';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 
 export default function App() {
   const FOOTER_HEIGHT = 80; // footer is 80px tall
   const SNAP_INSET = 20; // the inset of the snappable area around the screen
-  const BDAY_DATE = new Date(2026, 10, 16, 0, 0, 0);
   const WAVENUMBER = 20; // heh
 
   const position = useMousePosition();
@@ -46,15 +44,8 @@ export default function App() {
   const [isVFXSimple, setIsVFXSimple] = useState(true);
   const [deleteImages, setDeleteImages] = useState(false);
   const [stickerHoverId, setStickerHoverId] = useState<number>(-1);
-  const [currTime, setCurrTime] = useState<Date>(new Date());
 
   const stickerContRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const interval = setInterval(() => setCurrTime(new Date()), 250);
-
-    return () => clearInterval(interval);
-  }, []);
 
   // this is just an inset rectangle around the screen area
   const [imgStickers, setImgStickers] = useState<StickerImageRect[]>([
@@ -427,7 +418,7 @@ export default function App() {
                           </div>
                         ))}
                       </div>
-                      {BDAY_DATE.getTime() - currTime.getTime() <= 0 && (
+                      {/* {BDAY_DATE.getTime() - currTime.getTime() <= 0 && (
                         <>
                           <motion.div
                             initial={{ scale: 1.5, opacity: 0 }}
@@ -448,7 +439,7 @@ export default function App() {
                           <div className="absolute w-20 h-4 origin-left shadow-md opacity-0 shadow-dark/10 animate-size left-48 -rotate-22 top-32 bg-light/50 inset-shadow-sm inset-shadow-white" />
                           <div className="absolute h-4 origin-left shadow-md opacity-0 shadow-dark/10 animate-size w-30 left-60 top-70 bg-light/50 inset-shadow-sm inset-shadow-white" />
                         </>
-                      )}
+                      )} */}
                     </div>
                   </div>
                   <Countdown />
