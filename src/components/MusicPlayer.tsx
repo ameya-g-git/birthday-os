@@ -30,6 +30,9 @@ export default function MusicPlayer({ className }: props) {
   const [showPlaylist, setShowPlaylist] = useState(false); // whether to show the playlist modal
   const [songDirQueue, setSongDirQueue] = useState<('<' | '>')[]>([]); // next song is true, prev song is false. tracks those inputs for the forgotten man easter egg
   const [eggObtained, setEggObtained] = useState(false);
+  const [playlistOpened, setPlaylistOpened] = useState(false);
+
+  if (showPlaylist && !playlistOpened) setPlaylistOpened(true);
 
   const [searchQuery, setSearchQuery] = useState(''); // the query to search by
 
@@ -50,7 +53,6 @@ export default function MusicPlayer({ className }: props) {
   }
 
   // TODO: animations for each song holy moly skull
-  // TODO: figure out why play button sometimes flashes?
 
   const {
     playerState: {
@@ -364,6 +366,15 @@ export default function MusicPlayer({ className }: props) {
                 >
                   <img src={loading} className="opacity-50 animate-spin" alt="" />
                 </motion.div>
+              )}
+              {!playlistOpened && (
+                <motion.span
+                  initial={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="absolute text-lg italic leading-5 translate-y-4 drop-shadow-sm drop-shadow-light w-60 left-10 text-dark/60 top-full"
+                >
+                  (click on the album cover to expand the playlist...)
+                </motion.span>
               )}
             </AnimatePresence>
             {/* 
