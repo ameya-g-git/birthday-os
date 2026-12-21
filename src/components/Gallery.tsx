@@ -179,7 +179,7 @@ export default function Gallery({ stickerCont, addImgSticker, checkStickerSnap, 
             </Button>
             <article className="flex items-center justify-center h-full p-4 grow">
               <StickerImage
-                scaleFactor={1.35}
+                scaleFactor={1.25}
                 src={imgSrc}
                 name={imgName}
                 imgDirection={imgDirection}
